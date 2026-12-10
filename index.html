@@ -2,7 +2,7 @@
 .filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin-bottom:14px}.filters input,select{display:block;width:100%;margin-top:6px;padding:10px;background:#0e1821;color:var(--ink);border:1px solid var(--line);border-radius:8px;font:inherit;min-height:44px}.drill-options{display:grid;gap:8px}.drill-options button{text-align:left}.case small{display:inline-block;margin-left:4px}.dossier textarea{font-size:13px}@media(max-width:720px){.filters{grid-template-columns:1fr 1fr}.filters label:first-child{grid-column:1/-1}}
 .workspace-hidden{display:none!important}
 body{padding-top:env(safe-area-inset-top,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-</style></head><body><header><div class="brand">NEGOTIATION <span>LAB</span> / FIELD AGENCY</div><div class="actions"><span id="mode" class="tag">Campaign</span><button id="home" hidden>Case files</button></div></header><main id="main"></main><footer class="foot">Prototype v0.27 · Local, rule-based counterpart and coaching · Original fictional scenarios · Independent project inspired by negotiation principles; not affiliated with Chris Voss or Black Swan Group.</footer><script type="module">// All scenarios are fictional. Numbers are authored game parameters, not market estimates.
+</style></head><body><header><div class="brand">NEGOTIATION <span>LAB</span> / FIELD AGENCY</div><div class="actions"><span id="mode" class="tag">Campaign</span><button id="home" hidden>Case files</button></div></header><main id="main"></main><footer class="foot">Prototype v0.28 · Local, rule-based counterpart and coaching · Original fictional scenarios · Independent project inspired by negotiation principles; not affiliated with Chris Voss or Black Swan Group.</footer><script type="module">// All scenarios are fictional. Numbers are authored game parameters, not market estimates.
 const rows = [
 ['salary','The Compensation Ceiling','Career','Advanced','Jordan Ellis','Staffing agency director','Negotiate the annual cost of a specialist staffing placement while preserving the role and candidate compensation.',145000,120000,135000,140000,135000,'annual package','later start and defined performance review','start|review|date','A competing staffing agency offers a viable alternative.', [['Budget timing','budget|cycle|quarter','The budget resets next month.',5000],['Internal equity','equity|band|grade','The role was approved in a different salary band.',3000],['Start flexibility','start|review|date','A delayed start lets me move funds across quarters.',0],['Black swan','priority|success|vacancy|what happens','The project sponsor has authorized a special exception to fill the vacancy.',7000]]],
 ['lease','The Empty Office','Corporate','Intermediate','Sam Patel','Commercial leasing broker','Negotiate a three-year office lease with suitable exit provisions.',96000,72000,85000,92000,85000,'annual rent','three-year lease with agreed exit clause','term|years|lease|exit','A smaller office is available nearby.',[['Vacancy','vacancy|empty|occupancy','The suite has been vacant for eight months.',5000],['Fit-out','fit.out|improvement|build','The prior tenant left usable furniture and fixtures.',3000],['Term','term|years|lease','The owner values a stable three-year tenant.',0],['Black swan','lender|pressure|deadline|what happens','The owner needs a signed lease before a refinancing review.',6000]]],
@@ -909,6 +909,536 @@ rows.push(...[
         "priority|retention|success|reference",
         "The account would help us maintain coverage in your research sector.",
         5000
+      ]
+    ]
+  ]
+]);
+rows.push(...[
+  [
+    "identity",
+    "The Identity Consolidation",
+    "Corporate",
+    "Expert",
+    "Samir Patel",
+    "Identity vendor account director",
+    "Consolidate identity licenses across business units while preserving security controls and exit rights.",
+    420000,
+    330000,
+    380000,
+    405000,
+    375000,
+    "annual contract",
+    "phased migration with documented entitlements and exit rights",
+    "phase|migration|entitlement",
+    "Extend existing licenses while evaluating a competing platform.",
+    [
+      [
+        "Entitlements",
+        "seat|license|entitlement",
+        "Several existing entitlements can be credited against the new contract.",
+        22000
+      ],
+      [
+        "Support",
+        "support|service|overlap",
+        "Some support services duplicate your internal operations.",
+        10000
+      ],
+      [
+        "Migration",
+        "phase|migration|schedule",
+        "Phased migration reduces the implementation contingency.",
+        0
+      ],
+      [
+        "Black swan",
+        "priority|reference|success|retention",
+        "Our enterprise consolidation program needs a documented customer success.",
+        18000
+      ]
+    ]
+  ],
+  [
+    "observability",
+    "The Telemetry Bill",
+    "Corporate",
+    "Expert",
+    "Rene Alvarez",
+    "Observability platform sales director",
+    "Negotiate a telemetry contract that preserves critical monitoring and prevents unbounded usage charges.",
+    720000,
+    540000,
+    640000,
+    690000,
+    630000,
+    "annual package",
+    "defined volume bands with documented overage limits",
+    "band|volume|overage",
+    "Continue existing monitoring while evaluating a competing service.",
+    [
+      [
+        "Volume",
+        "volume|usage|ingest",
+        "Measured ingest is lower than the volume assumed in our quote.",
+        35000
+      ],
+      [
+        "Retention",
+        "retention|storage|archive",
+        "Archiving noncritical historical data reduces our storage cost.",
+        25000
+      ],
+      [
+        "Bands",
+        "band|overage|commitment",
+        "Predictable usage bands permit a different commercial structure.",
+        0
+      ],
+      [
+        "Black swan",
+        "priority|reference|success|quarter",
+        "We have an internal retention incentive for large monitored workloads.",
+        35000
+      ]
+    ]
+  ],
+  [
+    "erp-change",
+    "The ERP Change Order",
+    "Corporate",
+    "Expert",
+    "Casey Brooks",
+    "ERP delivery partner",
+    "Resolve an ERP change order without paying twice for agreed deliverables or losing critical scope.",
+    280000,
+    205000,
+    245000,
+    265000,
+    240000,
+    "change order",
+    "written scope boundaries and milestone acceptance",
+    "scope|milestone|acceptance",
+    "Use internal specialists for selected disputed work.",
+    [
+      [
+        "Original scope",
+        "scope|requirement|baseline",
+        "Some requested work was already covered by the original statement of work.",
+        15000
+      ],
+      [
+        "Reuse",
+        "reuse|configuration|template",
+        "Our implementation team can reuse validated configuration rather than build from scratch.",
+        10000
+      ],
+      [
+        "Acceptance",
+        "milestone|acceptance|scope",
+        "Written acceptance criteria reduce the uncertainty contingency.",
+        0
+      ],
+      [
+        "Black swan",
+        "priority|success|reference|executive",
+        "The engagement partner needs to close an overdue delivery milestone.",
+        12000
+      ]
+    ]
+  ],
+  [
+    "training-license",
+    "The Training Seat Reset",
+    "Corporate",
+    "Intermediate",
+    "Rory Kim",
+    "Learning platform representative",
+    "Renegotiate enterprise training licenses with realistic adoption and renewal rights.",
+    110000,
+    82000,
+    98000,
+    105000,
+    96000,
+    "annual subscription",
+    "verified seat bands and flexible course assignments",
+    "seat|band|assignment",
+    "Use a smaller internal training platform for essential courses.",
+    [
+      [
+        "Utilization",
+        "usage|utilization|seat",
+        "Only a subset of purchased seats is actively used.",
+        6500
+      ],
+      [
+        "Content",
+        "content|course|library",
+        "Several premium modules duplicate your existing material.",
+        3500
+      ],
+      [
+        "Assignments",
+        "seat|band|assignment",
+        "Flexible allocation within a committed band simplifies billing.",
+        0
+      ],
+      [
+        "Black swan",
+        "priority|retention|success|quarter",
+        "Our renewals group can apply a retention credit to verified adoption plans.",
+        4500
+      ]
+    ]
+  ],
+  [
+    "office-cleaning",
+    "The Cleaning Contract",
+    "Corporate",
+    "Intermediate",
+    "Avery Reed",
+    "Facilities services manager",
+    "Negotiate office cleaning with measurable service quality and predictable staffing.",
+    144000,
+    108000,
+    128000,
+    137000,
+    126000,
+    "annual contract",
+    "stable work schedule and written service checklist",
+    "schedule|checklist|stable",
+    "Obtain a second qualified provider's equivalent quote.",
+    [
+      [
+        "Route",
+        "route|crew|location",
+        "We already service two nearby buildings.",
+        8000
+      ],
+      [
+        "Schedule",
+        "hours|frequency|shift",
+        "Several spaces can be cleaned on a lower frequency without reducing required hygiene.",
+        5000
+      ],
+      [
+        "Quality",
+        "schedule|checklist|stable",
+        "A predictable schedule simplifies staffing and supervision.",
+        0
+      ],
+      [
+        "Black swan",
+        "priority|capacity|success|retention",
+        "An office closure left capacity in our local crew roster.",
+        7000
+      ]
+    ]
+  ],
+  [
+    "industrial-repair",
+    "The Plant Repair Window",
+    "Corporate",
+    "Advanced",
+    "Jordan Moss",
+    "Industrial maintenance contractor",
+    "Arrange non-emergency plant equipment repairs with documented isolation and acceptance requirements.",
+    360000,
+    270000,
+    320000,
+    345000,
+    315000,
+    "project total",
+    "planned maintenance window and documented acceptance tests",
+    "window|acceptance|planned",
+    "Use a second qualified maintenance provider during a later shutdown.",
+    [
+      [
+        "Mobilization",
+        "mobilization|travel|crew",
+        "A neighboring job can share the mobilization cost.",
+        18000
+      ],
+      [
+        "Parts",
+        "part|inventory|supplier",
+        "The specified parts are available from our approved distributor at a lower price.",
+        12000
+      ],
+      [
+        "Window",
+        "window|acceptance|planned",
+        "A planned outage avoids premium call-out resourcing.",
+        0
+      ],
+      [
+        "Black swan",
+        "priority|capacity|success|deadline",
+        "An earlier shutdown was rescheduled, opening a suitable crew window.",
+        16000
+      ]
+    ]
+  ],
+  [
+    "roof-commercial",
+    "The Warehouse Roof",
+    "Corporate",
+    "Advanced",
+    "Finley Ross",
+    "Commercial roofing contractor",
+    "Negotiate roof replacement with documented material specification and warranty.",
+    490000,
+    370000,
+    435000,
+    465000,
+    430000,
+    "project total",
+    "phased work with protected operations and warranty terms",
+    "phase|warranty|operations",
+    "Obtain a separate equivalent-scope bid from a qualified contractor.",
+    [
+      [
+        "Materials",
+        "material|inventory|supplier",
+        "An approved material lot is available at a discounted price.",
+        25000
+      ],
+      [
+        "Equipment",
+        "equipment|crew|mobilization",
+        "Our lift equipment is already committed nearby.",
+        15000
+      ],
+      [
+        "Phasing",
+        "phase|warranty|operations",
+        "Phased work avoids overtime and simplifies access.",
+        0
+      ],
+      [
+        "Black swan",
+        "priority|capacity|success|deadline",
+        "We need a replacement project for an unexpectedly open crew schedule.",
+        22000
+      ]
+    ]
+  ],
+  [
+    "wedding-venue",
+    "The Reception Venue",
+    "Everyday",
+    "Intermediate",
+    "Taylor Price",
+    "Event venue coordinator",
+    "Negotiate an event package while preserving guest capacity, accessibility and cancellation terms.",
+    24500,
+    18000,
+    21500,
+    23200,
+    21000,
+    "event package",
+    "off-peak date with written inclusions and cancellation terms",
+    "date|off.peak|cancellation",
+    "A smaller accessible venue can accommodate the essential guest list.",
+    [
+      [
+        "Calendar",
+        "calendar|date|availability",
+        "Several off-peak dates remain open.",
+        1800
+      ],
+      [
+        "Inclusions",
+        "inclusion|package|rental",
+        "Some rental items are included in your existing catering arrangement.",
+        700
+      ],
+      [
+        "Terms",
+        "date|off.peak|cancellation",
+        "An off-peak date reduces staffing premiums.",
+        0
+      ],
+      [
+        "Black swan",
+        "priority|booking|success|deadline",
+        "A group canceled a date close to your preferred window.",
+        650
+      ]
+    ]
+  ],
+  [
+    "appliance-bundle",
+    "The Appliance Bundle",
+    "Everyday",
+    "Intermediate",
+    "Alex Morgan",
+    "Appliance store manager",
+    "Buy a matched appliance package with installation, delivery and clear warranty terms.",
+    8400,
+    6200,
+    7300,
+    8000,
+    7200,
+    "delivered package",
+    "single delivery and verified installation requirements",
+    "delivery|installation|single",
+    "Another retailer has equivalent models available.",
+    [
+      [
+        "Stock",
+        "stock|inventory|warehouse",
+        "We have an open stock allocation for two models.",
+        500
+      ],
+      [
+        "Delivery",
+        "delivery|route|freight",
+        "Combining delivery reduces transport cost.",
+        250
+      ],
+      [
+        "Installation",
+        "installation|single|delivery",
+        "A single scheduled install reduces dispatch expense.",
+        0
+      ],
+      [
+        "Black swan",
+        "priority|quota|success|deadline",
+        "A supplier bundle incentive applies to this configuration.",
+        350
+      ]
+    ]
+  ],
+  [
+    "dental-office",
+    "The Office Equipment Lease",
+    "Corporate",
+    "Advanced",
+    "Dani Evans",
+    "Equipment leasing representative",
+    "Negotiate a dental office equipment lease while retaining transparent maintenance and end-of-term options.",
+    96000,
+    72000,
+    85000,
+    92000,
+    84000,
+    "total lease payments",
+    "documented maintenance schedule and purchase option",
+    "maintenance|option|schedule",
+    "Compare an outright equipment purchase with independent financing.",
+    [
+      [
+        "Equipment",
+        "equipment|inventory|stock",
+        "The specified equipment is in our existing inventory.",
+        6500
+      ],
+      [
+        "Maintenance",
+        "maintenance|service|overlap",
+        "Some routine service overlaps your existing maintenance provider.",
+        3000
+      ],
+      [
+        "Term",
+        "term|option|schedule",
+        "A defined maintenance schedule lowers service uncertainty.",
+        0
+      ],
+      [
+        "Black swan",
+        "priority|volume|success|quarter",
+        "Our leasing partner has an incentive for this equipment category.",
+        3500
+      ]
+    ]
+  ],
+  [
+    "language-course",
+    "The Language Course",
+    "Everyday",
+    "Intermediate",
+    "Ari Taylor",
+    "Language school coordinator",
+    "Negotiate a family language course package with verified instructor availability and cancellation terms.",
+    5600,
+    4100,
+    4900,
+    5300,
+    4800,
+    "course package",
+    "consistent off-peak cohort schedule and written cancellation rules",
+    "cohort|schedule|off.peak",
+    "An independent instructor offers a comparable course.",
+    [
+      [
+        "Class size",
+        "cohort|class|seat",
+        "A scheduled cohort has several open seats.",
+        350
+      ],
+      [
+        "Materials",
+        "materials|book|license",
+        "Your family already owns some course materials.",
+        150
+      ],
+      [
+        "Timing",
+        "cohort|schedule|off.peak",
+        "A fixed off-peak cohort avoids scheduling gaps.",
+        0
+      ],
+      [
+        "Black swan",
+        "priority|enrollment|success|deadline",
+        "The school needs a minimum enrollment to run this cohort.",
+        250
+      ]
+    ]
+  ],
+  [
+    "web-retainer",
+    "The Web Support Retainer",
+    "Corporate",
+    "Advanced",
+    "Reese Lane",
+    "Digital agency account director",
+    "Renegotiate a website support retainer with clear response times and ownership rights.",
+    85000,
+    62000,
+    75000,
+    81000,
+    74000,
+    "annual retainer",
+    "defined ticket categories and documented source access",
+    "ticket|source|access",
+    "Use an internal team for routine support and a specialist for escalation.",
+    [
+      [
+        "Tickets",
+        "ticket|volume|usage",
+        "Actual ticket volume is below the quoted allowance.",
+        6500
+      ],
+      [
+        "Tooling",
+        "tool|service|overlap",
+        "Several bundled tools duplicate your existing licenses.",
+        3000
+      ],
+      [
+        "Scope",
+        "ticket|source|access",
+        "Clear ticket categories make staffing more predictable.",
+        0
+      ],
+      [
+        "Black swan",
+        "priority|retention|success|reference",
+        "Our agency is trying to retain a reference account in your sector.",
+        3500
       ]
     ]
   ]
