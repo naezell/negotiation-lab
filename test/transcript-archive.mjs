@@ -1,0 +1,9 @@
+import {readFileSync} from 'node:fs';
+const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const s=html.split('<script type="module">')[1].split('</script>')[0];
+new Function(s);
+function part(a,b){const i=s.indexOf(a),j=s.indexOf(b,i);if(i<0||j<0)throw Error(a);return s.slice(i,j);}
+const sections=[["const rows = [","const $=id=>"],["function seededMission(","function mountFreeFeatures("],["function transcriptReview(","function mountTranscriptReview("],["function archiveRecord(","function mountArchive("]].map(([a,b])=>part(a,b));
+const checks="let n=0;const check=(l,v)=>{if(!v)throw Error(l);n++};const fail=f=>{try{f();return false}catch{return true}};const c=cases[0],g=createState(c);check('active blocked',fail(()=>archiveRecord(c,g,'2026-12-10','a')));const end=transition(c,transition(c,g,{type:'message',text:'What is driving the timing?'}),{type:'walk'});const r=archiveRecord(c,end,'2026-12-10','a');check('snapshot includes two turns',r.rows.length===2&&r.status==='walk');check('readable portable text',archiveText(r).includes('What is driving the timing?')&&archiveText(r).includes('Practice focus'));check('append immutable',archiveInsert([],r)[0].id==='a');check('duplicate blocked',fail(()=>archiveInsert([r],r)));check('limit blocked',fail(()=>archiveInsert(Array.from({length:30},(_,i)=>({...r,id:String(i)})),r)));let storage={};const localStorage={getItem:k=>storage[k]??null,setItem:(k,v)=>storage[k]=v};check('empty archive',localNotebookRead(ARCHIVE_KEY).length===0);localNotebookWrite(ARCHIVE_KEY,[r]);check('persisted record',localNotebookRead(ARCHIVE_KEY)[0].id==='a');storage[ARCHIVE_KEY]='{}';check('corrupt not overwritten',fail(()=>localNotebookRead(ARCHIVE_KEY))&&storage[ARCHIVE_KEY]==='{}');return n;";
+const passed=new Function([...sections,checks].join('\n'))();
+console.log(passed+' transcript archive checks passed.');
