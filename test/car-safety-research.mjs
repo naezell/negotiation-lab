@@ -1,0 +1,9 @@
+import {readFileSync} from 'node:fs';
+const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const s=html.split('<script type="module">')[1].split('</script>')[0];
+new Function(s);
+function part(a,b){const i=s.indexOf(a),j=s.indexOf(b,i);if(i<0||j<0)throw Error(a);return s.slice(i,j);}
+const sections=[["const rows = [","const $=id=>"],["function carResearchLinks(","function mountCarLab("],["function vehicleSafetyUrls(","function mountSafetyResearch("]].map(([a,b])=>part(a,b));
+const checks="let n=0;const check=(l,v)=>{if(!v)throw Error(l);n++};const fail=f=>{try{f();return false}catch{return true}};\nconst u=vehicleSafetyUrls({year:2020,make:'Mercedes-Benz',model:'GLC 300'});\ncheck('exact encoded model',u.complaints.includes('model=GLC%20300')&&u.recalls.includes('modelYear=2020'));\ncheck('missing model',fail(()=>vehicleSafetyUrls({year:2020,make:'Honda'})));\nconst r=summarizeVehicleComplaints({results:[{odiNumber:1,components:'BRAKES, ENGINE, BRAKES'},{odiNumber:1,components:'BRAKES'},{odiNumber:2,components:'ENGINE'},{odiNumber:3,components:''}]});\ncheck('duplicate reports excluded',r.count===3);\ncheck('component count',r.groups.find(x=>x.component==='ENGINE').count===2&&r.groups.find(x=>x.component==='BRAKES').count===1);\ncheck('unknown component retained',r.groups.some(x=>x.component==='UNSPECIFIED'));\ncheck('empty valid response',summarizeVehicleComplaints({results:[]}).count===0);\ncheck('malformed response',fail(()=>summarizeVehicleComplaints({count:3})));\nconst links=needsResearchLinks({type:'three-row hybrid SUV',zip:'77845',radius:'200',budget:'45000',needs:'7 seats'});\ncheck('search requirements preserved',links[1][1].includes('77845')&&links[1][1].includes('45000')&&links[1][1].includes('200'));\ncheck('empty type rejected',fail(()=>needsResearchLinks({})));\nreturn n;";
+const passed=new Function([...sections,checks].join('\n'))();
+console.log(passed+' safety research assertions passed.');
