@@ -5,12 +5,12 @@ Independent fictional negotiation training game inspired by tactical empathy and
 ## Run locally
 Open index.html in a modern browser or use a static server. No dependencies, API keys, subscriptions or external inference calls. Progress is saved in the current browser.
 
-## v0.26 — feature branch
-- 50 authored buyer missions, five personalities, 12 technique drills, replay, career progression and custom rehearsals.
+## v0.29 — feature branch
+- 62 authored buyer missions, five personalities, 12 technique drills, replay, career progression and custom rehearsals.
 - Adaptive recommendations, structured preparation worksheet and bargaining trainer.
 - Optional browser read-aloud and microphone dictation with manual review before sending; keyboard dictation fallback. Browser providers may process speech externally. Use voice while stationary; avoid confidential material.
-- 9,999 reproducible seeds per standard case (499,950 case/seed combinations, not unique authored stories or necessarily unique parameter sets).
-- Context-aware deterministic dialogue; no new authority or secret disclosure from fallback.
+- 9,999 reproducible seeds per standard case (619,938 case/seed combinations, not unique authored stories or necessarily unique parameter sets).
+- Context-aware deterministic dialogue with personality-specific responses about current price, timing, scope, approval, alternatives and verification. Reuses disclosed topics and avoids recent repeated replies; no new authority, facts or concessions from the dialogue fallback. Not generative AI.
 - Eight guided nonfinancial conflict scenarios.
 - Six original seller missions, independent buyer approval limits and conditional packages.
 - Four guided multi-party committee cases with three independently constrained stakeholders; agreement requires unanimous votes and verified requirements.
@@ -48,12 +48,16 @@ Open index.html in a modern browser or use a static server. No dependencies, API
 - Guided vehicle requirements research links with budget, location, radius and preferences; optional direct NHTSA complaints and recall lookup with component summaries. Complaint counts are not reliability rates or verified defects. Official VIN recall checks remain separate. Live endpoint requests have not been verified in a browser; no automated inventory aggregation.
 - Separate home workspaces for standard case files/academy, advanced practice and Car Buying Lab; car sections arranged in purchase workflow order. Navigation logic tested; actual browser layout remains outstanding.
 
+## Installable PWA package (v0.27–v0.29)
+Run `node scripts/build-pwa.mjs` with Node 20+ and serve or publish only the resulting `dist/` directory over HTTPS (localhost also works for development). This generates the manifest, 192/512px PNG icons, Apple touch icon and app shell/service worker. On iPhone, Safari > Share > Add to Home Screen. Once the shell has successfully cached, practice can run offline; public data research and some browser speech features require connectivity. The service worker only caches same-origin shell assets, never research responses. Storage remains browser-local, and actual iPhone installation and browser testing remain outstanding. No Cloudflare deployment configuration or paid binding has been added.
+
 ## Testing
+Run `node scripts/check-release.mjs` to run all test scripts and build/check the static PWA package. The combined release command is committed but has not been executed in a real Node checkout in this session.
 With Node 20+ and no dependencies:
-- `node test/standalone.mjs` — 531 logic assertions.
+- `node test/standalone.mjs` — 603 logic assertions.
 - `node test/advanced.mjs` — 281 logic assertions.
-- `node test/follow-through.mjs` — 1,450 logic assertions.
-- `node test/campaigns.mjs` — 300 logic assertions.
+- `node test/follow-through.mjs` — 1,798 logic assertions.
+- `node test/campaigns.mjs` — 384 logic assertions.
 - `node test/car-lab.mjs` — 126 logic assertions.
 - `node test/dealer-desk.mjs` — 18 logic assertions.
 - `node test/dealer-arena.mjs` — 19 logic assertions.
@@ -65,12 +69,14 @@ With Node 20+ and no dependencies:
 - `node test/car-quote-import.mjs` — 12 logic assertions.
 - `node test/car-safety-research.mjs` — 9 logic assertions.
 - `node test/home-workspaces.mjs` — 16 logic assertions.
+- `node test/grounded-dialogue.mjs` — 10 logic assertions.
+- `node test/pwa-cache.mjs` — 10 mock service-worker assertions.
 - `node test/ui-mock.mjs` — 52 simulated DOM assertions.
 
-3,553 logic assertions and 52 mock-DOM assertions passed against the standalone code, plus syntax validation. The coding environment uses JSON cloning for JSON-only game states. The full modular v0.3 archive is not yet migrated. Actual browser, microphone and live deployment testing remain outstanding. A mock DOM is not a real browser.
+4,067 logic assertions, 52 mock-DOM assertions and 10 mock service-worker assertions (4,129 total) passed against the standalone code, plus syntax validation. The coding environment uses JSON cloning for JSON-only game states. The full modular v0.3 archive is not yet migrated. Actual browser, microphone and live deployment testing remain outstanding. A mock DOM is not a real browser.
 
 ## Deployment / cost boundary
 v0.3 was uploaded to Cloudflare Workers and its public URL enabled. This branch is not merged or deployed. No paid APIs, subscriptions, or cloud inference bindings are connected. Hidden case data is included in the standalone client, so it is hidden during normal play, not secured against source inspection. Future AI and account sync require verified free-tier eligibility and enforced cost limits with deterministic fallback. No secrets in this public repository.
 
 ## Next
-Actual browser validation; expand authored case library to 100; free-tier AI with cost protection; nonfinancial free-text mode; richer multi-party conversation; authenticated synchronization; safe stationary voice practice.
+Actual browser validation; expand authored case library from 80 total to 100; free-tier AI with cost protection; nonfinancial free-text mode; richer multi-party conversation; authenticated synchronization; safe stationary voice practice.
