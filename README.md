@@ -5,7 +5,7 @@ Independent fictional negotiation training game inspired by tactical empathy and
 ## Run locally
 Open index.html in a modern browser or use a static server. No dependencies, API keys, subscriptions or external inference calls. Progress is saved in the current browser.
 
-## v0.34 — feature branch
+## v0.37 — feature branch
 - 82 authored buyer missions, five personalities, 12 technique drills, replay, career progression and custom rehearsals.
 - Adaptive recommendations, structured preparation worksheet and bargaining trainer.
 - Optional browser read-aloud and microphone dictation with manual review before sending; keyboard dictation fallback. Browser providers may process speech externally. Use voice while stationary; avoid confidential material.
@@ -62,8 +62,14 @@ Run `node scripts/build-pwa.mjs` with Node 20+ and serve or publish only the res
 - Personalized practice queue combines the last mastery benchmark with at least three recent scored standard buyer missions where available, prioritizes a focus domain, rotates two technique drills and assigns a mission. Fresh correct drill answers and completed missions count toward progress, plus baseline assessment if needed. Heuristic signals, not a validated mastery diagnosis; no generative AI or external inference.
 - v0.31 GitHub Actions real Node release/build and headless Chrome smoke check succeeded (run 48630339553). v0.34 checks below were executed in the coding environment; new CI result pending verification.
 
+## Real meeting preparation, pressure and evidence (v0.35–v0.37)
+- Meeting Desk: up to 20 saved local plans, with outcome, authority, alternative, verified facts, separately labeled hypotheses, questions, reciprocal trades, implementation and walk-away conditions. Copyable brief and missing-field reminders. No encrypted storage or external data submission; sanitize confidential details. Field completion is not independent verification.
+- Pressure Lab: six two-stage guided exercises covering deadlines, insults, ultimatums, silence, authority pressure and meeting fatigue. Local resume and best scores, with feedback after each decision. No actual countdown or validated emotional assessment.
+- Evidence Lab: eight original pairs of statements, classifying apparent contradictions, explained changes/different conditions, and unverified claims; constructive verification questions and local best scores. Not a lie detector or proof of dishonesty. These specialized exercises are additional to the 100 original mission library.
+- v0.34 GitHub Actions release/build and Chrome smoke check succeeded (run 48631473458). v0.37 coding-environment regression results below; new CI result not yet confirmed.
+
 ## Testing
-Run `node scripts/check-release.mjs` to run all test scripts and build/check the static PWA package. The combined release command and Chrome smoke check passed in GitHub Actions for v0.31; latest v0.34 CI result not yet verified.
+Run `node scripts/check-release.mjs` to run all test scripts and build/check the static PWA package. The combined release command and Chrome smoke check passed in GitHub Actions for v0.31; v0.34 also passed; latest v0.37 CI result not yet verified.
 With Node 20+ and no dependencies:
 - `node test/standalone.mjs` — 723 logic assertions.
 - `node test/advanced.mjs` — 281 logic assertions.
@@ -86,9 +92,12 @@ With Node 20+ and no dependencies:
 - `node test/salary-lab.mjs` — 30 logic assertions.
 - `node test/finance-role.mjs` — 36 logic assertions.
 - `node test/curriculum.mjs` — 9 logic assertions.
-- `node test/ui-mock.mjs` — 66 simulated DOM assertions.
+- `node test/meeting-desk.mjs` — 9 logic assertions.
+- `node test/pressure-lab.mjs` — 120 logic assertions (54 decision paths plus guards).
+- `node test/evidence-lab.mjs` — 90 logic assertions.
+- `node test/ui-mock.mjs` — 71 simulated DOM assertions.
 
-4,991 logic assertions, 66 mock-DOM assertions and 10 mock service-worker assertions (5,067 total) passed against the standalone code, plus syntax validation. The coding environment uses JSON cloning for JSON-only game states. The full modular v0.3 archive is not yet migrated. Actual browser, microphone and live deployment testing remain outstanding. A mock DOM is not a real browser.
+5,210 logic assertions, 71 mock-DOM assertions and 10 mock service-worker assertions (5,291 total) passed against the standalone code, plus syntax validation. The coding environment uses JSON cloning for JSON-only game states. The full modular v0.3 archive is not yet migrated. Actual browser, microphone and live deployment testing remain outstanding. A mock DOM is not a real browser.
 
 ## Deployment / cost boundary
 v0.3 was uploaded to Cloudflare Workers and its public URL enabled. This branch is not merged or deployed. No paid APIs, subscriptions, or cloud inference bindings are connected. Hidden case data is included in the standalone client, so it is hidden during normal play, not secured against source inspection. Future AI and account sync require verified free-tier eligibility and enforced cost limits with deterministic fallback. No secrets in this public repository.
