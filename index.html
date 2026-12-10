@@ -2,7 +2,7 @@
 .filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin-bottom:14px}.filters input,select{display:block;width:100%;margin-top:6px;padding:10px;background:#0e1821;color:var(--ink);border:1px solid var(--line);border-radius:8px;font:inherit;min-height:44px}.drill-options{display:grid;gap:8px}.drill-options button{text-align:left}.case small{display:inline-block;margin-left:4px}.dossier textarea{font-size:13px}@media(max-width:720px){.filters{grid-template-columns:1fr 1fr}.filters label:first-child{grid-column:1/-1}}
 .workspace-hidden{display:none!important}
 body{padding-top:env(safe-area-inset-top,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-</style></head><body><header><div class="brand">NEGOTIATION <span>LAB</span> / FIELD AGENCY</div><div class="actions"><span id="mode" class="tag">Campaign</span><button id="home" hidden>Case files</button></div></header><main id="main"></main><footer class="foot">Prototype v0.34 · Local, rule-based counterpart and coaching · Original fictional scenarios · Independent project inspired by negotiation principles; not affiliated with Chris Voss or Black Swan Group.</footer><script type="module">// All scenarios are fictional. Numbers are authored game parameters, not market estimates.
+</style></head><body><header><div class="brand">NEGOTIATION <span>LAB</span> / FIELD AGENCY</div><div class="actions"><span id="mode" class="tag">Campaign</span><button id="home" hidden>Case files</button></div></header><main id="main"></main><footer class="foot">Prototype v0.35 · Local, rule-based counterpart and coaching · Original fictional scenarios · Independent project inspired by negotiation principles; not affiliated with Chris Voss or Black Swan Group.</footer><script type="module">// All scenarios are fictional. Numbers are authored game parameters, not market estimates.
 const rows = [
 ['salary','The Compensation Ceiling','Career','Advanced','Jordan Ellis','Staffing agency director','Negotiate the annual cost of a specialist staffing placement while preserving the role and candidate compensation.',145000,120000,135000,140000,135000,'annual package','later start and defined performance review','start|review|date','A competing staffing agency offers a viable alternative.', [['Budget timing','budget|cycle|quarter','The budget resets next month.',5000],['Internal equity','equity|band|grade','The role was approved in a different salary band.',3000],['Start flexibility','start|review|date','A delayed start lets me move funds across quarters.',0],['Black swan','priority|success|vacancy|what happens','The project sponsor has authorized a special exception to fill the vacancy.',7000]]],
 ['lease','The Empty Office','Corporate','Intermediate','Sam Patel','Commercial leasing broker','Negotiate a three-year office lease with suitable exit provisions.',96000,72000,85000,92000,85000,'annual rent','three-year lease with agreed exit clause','term|years|lease|exit','A smaller office is available nearby.',[['Vacancy','vacancy|empty|occupancy','The suite has been vacant for eight months.',5000],['Fit-out','fit.out|improvement|build','The prior tenant left usable furniture and fixtures.',3000],['Term','term|years|lease','The owner values a stable three-year tenant.',0],['Black swan','lender|pressure|deadline|what happens','The owner needs a signed lease before a refinancing review.',6000]]],
@@ -3705,7 +3705,7 @@ function mountSafetyResearch(){
 const renderSafetyBase=render;render=function(){renderSafetyBase();mountSafetyResearch()};
 function homeGroup(summary,id){
  if(id==="car-projects-panel"||/^(Car Buying Lab|Vehicle research|Dealership Arena|Dealership Visit)/.test(summary||""))return "car";
- if(/^(Conflict Lab|Reverse-role Lab|Multi-party Lab|Tournament|Email Lab|Rival Network|Executive Campaign|Career Lab)/.test(summary||""))return "advanced";
+ if(/^(Conflict Lab|Reverse-role Lab|Multi-party Lab|Tournament|Email Lab|Rival Network|Executive Campaign|Career Lab|Meeting Desk)/.test(summary||""))return "advanced";
  return "training";
 }
 function carPanelOrder(summary,id){
@@ -3912,6 +3912,43 @@ function mountCurriculum(){
  panel.append(btn("Generate new practice plan",()=>{try{if(saved.curriculum&&curriculumProgress(saved.curriculum,saved).done<curriculumProgress(saved.curriculum,saved).total&&!confirm("Replace your unfinished practice plan?"))return;saved.curriculum=curriculumPlan(saved,new Date());persist();paint();status.textContent="";}catch(e){status.textContent=e.message;}}),status,out);paint();root.querySelector(".hero")?.after(panel);
 }
 const renderCurriculumBase=render;render=function(){renderCurriculumBase();mountCurriculum()};
+const meetingFields=[["title","Meeting name"],["counterpart","Counterpart role"],["goal","Desired outcome"],["minimum","Minimum acceptable outcome / authority"],["alternative","Best verified alternative"],["evidence","Verified facts and sources"],["hypotheses","Their possible concerns — hypotheses only"],["questions","Questions to test assumptions"],["trades","Reciprocal trades and concessions"],["verification","Approval, implementation and written terms"],["exit","Walk-away conditions"]];
+function meetingPlan(raw){
+ const p=Object.fromEntries(meetingFields.map(([k])=>[k,String(raw[k]??"").trim().slice(0,k==="title"?100:1200)]));
+ if(!p.title||!p.goal)throw Error("Enter a meeting name and desired outcome.");
+ const missing=meetingFields.filter(([k])=>!p[k]).map(([,l])=>l);
+ const prompts=[];
+ if(!p.alternative)prompts.push("Identify a feasible alternative before making a commitment.");
+ if(!p.minimum||!p.exit)prompts.push("Define approval limits and conditions for walking away.");
+ if(!p.evidence)prompts.push("Gather source-backed facts; do not present assumptions as leverage.");
+ if(p.hypotheses)prompts.push("Test your hypotheses using open questions rather than treating them as facts.");
+ if(!p.verification)prompts.push("Specify who can approve, what will be documented, and how delivery is verified.");
+ return {fields:p,missing,prompts,complete:missing.length===0};
+}
+function meetingBrief(p){
+ return ["NEGOTIATION BRIEF — "+p.fields.title,...meetingFields.filter(([k])=>k!=="title").map(([k,l])=>l+": "+(p.fields[k]||"Not yet established")), "Before committing: confirm authority, reciprocal terms and written obligations. Never invent a competing offer.", ...p.prompts.map(x=>"Preparation reminder: "+x)].join("\n\n");
+}
+function meetingSave(records,raw,id){
+ const p=meetingPlan(raw),list=Array.isArray(records)?records:[];
+ if(id&&!list.some(x=>x.id===id))throw Error("Meeting not found.");
+ if(!id&&list.length>=20)throw Error("Maximum 20 saved meetings.");
+ const record={id:id||"meeting-"+Date.now()+"-"+Math.random().toString(36).slice(2,9),fields:p.fields,updated:new Date().toISOString()};
+ return {record,records:id?list.map(x=>x.id===id?record:x):[...list,record]};
+}
+function mountMeetingDesk(){
+ if(state)return;const root=$("main"),el=(t,x,cls)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;if(cls)e.className=cls;return e},btn=(t,f)=>{const e=el("button",t);e.type="button";e.onclick=f;return e};
+ const panel=el("details",undefined,"panel"),status=el("p"),out=el("textarea"),pick=el("select");status.setAttribute("role","status");out.rows=12;out.readOnly=true;out.setAttribute("aria-label","Prepared meeting brief");
+ panel.append(el("summary","Meeting Desk — prepare a real negotiation"),el("p","Prepare a real meeting independent of any practice case. Keep verified evidence separate from hypotheses, set your authority and alternatives, and create a portable brief. Local storage is not encrypted; use sanitized details, not confidential business or personal information."),pick);
+ const fields={};for(const [k,l] of meetingFields){const w=el("label",l),i=el(k==="title"||k==="counterpart"?"input":"textarea");i.maxLength=k==="title"?100:1200;if(i.tagName==="TEXTAREA")i.rows=2;w.append(i);panel.append(w);fields[k]=i;}
+ let current=null;
+ const list=()=>Array.isArray(saved.meetingPlans)?saved.meetingPlans:[];
+ const raw=()=>Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v.value]));
+ const refresh=()=>{pick.replaceChildren();const blank=el("option","New meeting");blank.value="";pick.append(blank);for(const x of list()){const o=el("option",x.fields.title);o.value=x.id;pick.append(o);}pick.value=current||"";};
+ const load=()=>{current=pick.value||null;const item=list().find(x=>x.id===current);for(const [k,v] of Object.entries(fields))v.value=item?.fields?.[k]||"";out.value="";status.textContent=current?"Loaded saved meeting.":"New meeting.";};
+ panel.append(btn("Open selected meeting",()=>{if(confirm("Replace unsaved form edits with the selected meeting?"))load();}),btn("Save meeting plan",()=>{try{const r=meetingSave(list(),raw(),current);saved.meetingPlans=r.records;current=r.record.id;persist();refresh();status.textContent="Meeting plan saved locally.";}catch(e){status.textContent=e.message;}}),btn("Build meeting brief",()=>{try{const p=meetingPlan(raw());out.value=meetingBrief(p);status.textContent=p.complete?"All preparation fields filled; independently verify their accuracy.":"Still to prepare: "+p.missing.join("; ");}catch(e){out.value="";status.textContent=e.message;}}),out,btn("Copy meeting brief",async()=>{try{if(!out.value)throw Error("Build a brief first.");await navigator.clipboard.writeText(out.value);status.textContent="Brief copied.";}catch{status.textContent="Select and copy the brief manually.";}}),btn("Delete saved meeting",()=>{if(!current||!confirm("Delete this saved local meeting?"))return;saved.meetingPlans=list().filter(x=>x.id!==current);current=null;persist();refresh();load();}),status);
+ refresh();root.querySelector(".hero")?.after(panel);
+}
+const renderMeetingBase=render;render=function(){renderMeetingBase();mountMeetingDesk()};
 const renderOrganizedBase=render;render=function(){renderOrganizedBase();organizeHome()};
 function mountInstallGuide(){
  if(state)return;const root=$("main"),hero=root.querySelector(".hero");if(!hero)return;
