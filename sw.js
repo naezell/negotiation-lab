@@ -1,5 +1,5 @@
 // Cache the app shell only. Never store live research API responses.
-const CACHE='negotiation-lab-shell-v027';
+const CACHE='negotiation-lab-shell-v029';
 const PREFIX='negotiation-lab-shell-';
 const ROOT=new URL('./',self.location.href);
 const assets=['./','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
@@ -14,7 +14,7 @@ self.addEventListener('fetch',event=>{
  const isAsset=assets.slice(1).some(item=>url.href===new URL(item,ROOT).href);
  if(!isHome&&!isAsset)return;
  event.respondWith((async()=>{const cache=await caches.open(CACHE),key=isHome?ROOT:url;
-  if(isHome){try{const response=await fetch(req);if(response.ok&&(response.headers.get('content-type')||'').includes('text/html'))await cache.put(key,response.clone());return response;}catch{const cached=await cache.match(key);return cached||new Response('Open Negotiation Lab online once to prepare offline use.',{status:503,headers:{'content-type':'text/plain; charset=utf-8'}});}}
+  if(isHome){try{const response=await fetch(req);if(response.ok&&(response.headers.get('content-type')||'').includes('text/html')){await cache.put(key,response.clone());return response;}if(response.status>=500)return (await cache.match(key))||response;return response;}catch{const cached=await cache.match(key);return cached||new Response('Open Negotiation Lab online once to prepare offline use.',{status:503,headers:{'content-type':'text/plain; charset=utf-8'}});}}
   return (await cache.match(key))||fetch(req);
  })());
 });
