@@ -2,7 +2,7 @@
 .filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin-bottom:14px}.filters input,select{display:block;width:100%;margin-top:6px;padding:10px;background:#0e1821;color:var(--ink);border:1px solid var(--line);border-radius:8px;font:inherit;min-height:44px}.drill-options{display:grid;gap:8px}.drill-options button{text-align:left}.case small{display:inline-block;margin-left:4px}.dossier textarea{font-size:13px}@media(max-width:720px){.filters{grid-template-columns:1fr 1fr}.filters label:first-child{grid-column:1/-1}}
 .workspace-hidden{display:none!important}
 body{padding-top:env(safe-area-inset-top,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-</style></head><body><header><div class="brand">NEGOTIATION <span>LAB</span> / FIELD AGENCY</div><div class="actions"><span id="mode" class="tag">Campaign</span><button id="home" hidden>Case files</button></div></header><main id="main"></main><footer class="foot">Prototype v0.29 · Local, rule-based counterpart and coaching · Original fictional scenarios · Independent project inspired by negotiation principles; not affiliated with Chris Voss or Black Swan Group.</footer><script type="module">// All scenarios are fictional. Numbers are authored game parameters, not market estimates.
+</style></head><body><header><div class="brand">NEGOTIATION <span>LAB</span> / FIELD AGENCY</div><div class="actions"><span id="mode" class="tag">Campaign</span><button id="home" hidden>Case files</button></div></header><main id="main"></main><footer class="foot">Prototype v0.30 · Local, rule-based counterpart and coaching · Original fictional scenarios · Independent project inspired by negotiation principles; not affiliated with Chris Voss or Black Swan Group.</footer><script type="module">// All scenarios are fictional. Numbers are authored game parameters, not market estimates.
 const rows = [
 ['salary','The Compensation Ceiling','Career','Advanced','Jordan Ellis','Staffing agency director','Negotiate the annual cost of a specialist staffing placement while preserving the role and candidate compensation.',145000,120000,135000,140000,135000,'annual package','later start and defined performance review','start|review|date','A competing staffing agency offers a viable alternative.', [['Budget timing','budget|cycle|quarter','The budget resets next month.',5000],['Internal equity','equity|band|grade','The role was approved in a different salary band.',3000],['Start flexibility','start|review|date','A delayed start lets me move funds across quarters.',0],['Black swan','priority|success|vacancy|what happens','The project sponsor has authorized a special exception to fill the vacancy.',7000]]],
 ['lease','The Empty Office','Corporate','Intermediate','Sam Patel','Commercial leasing broker','Negotiate a three-year office lease with suitable exit provisions.',96000,72000,85000,92000,85000,'annual rent','three-year lease with agreed exit clause','term|years|lease|exit','A smaller office is available nearby.',[['Vacancy','vacancy|empty|occupancy','The suite has been vacant for eight months.',5000],['Fit-out','fit.out|improvement|build','The prior tenant left usable furniture and fixtures.',3000],['Term','term|years|lease','The owner values a stable three-year tenant.',0],['Black swan','lender|pressure|deadline|what happens','The owner needs a signed lease before a refinancing review.',6000]]],
@@ -1439,6 +1439,888 @@ rows.push(...[
         "priority|retention|success|reference",
         "Our agency is trying to retain a reference account in your sector.",
         3500
+      ]
+    ]
+  ]
+]);
+rows.push(...[
+  [
+    "endpoint-renewal",
+    "The Endpoint Renewal",
+    "Corporate",
+    "Advanced",
+    "Nico Reed",
+    "Endpoint vendor",
+    "Renew endpoint protection without losing coverage or response.",
+    240000,
+    182400,
+    216000,
+    230400,
+    208800,
+    "total package",
+    "validated device counts and phased renewal",
+    "device|phase|renewal",
+    "A competing platform covers critical devices during migration.",
+    [
+      [
+        "Cost driver",
+        "device|inventory",
+        "Retired devices remain in the quote.",
+        11880
+      ],
+      [
+        "Scope flexibility",
+        "response|support",
+        "Your internal team performs part of premium response.",
+        6600
+      ],
+      [
+        "Conditional structure",
+        "phase|renewal",
+        "Aligning dates removes overlapping charges.",
+        0
+      ],
+      [
+        "Black swan",
+        "retention|priority",
+        "A retention credit applies to verified consolidation.",
+        7920
+      ]
+    ]
+  ],
+  [
+    "integration-rescue",
+    "The Integration Rescue",
+    "Corporate",
+    "Expert",
+    "Jade Lane",
+    "Integration partner",
+    "Clear an integration backlog with data ownership and acceptance criteria.",
+    320000,
+    252800,
+    288000,
+    307200,
+    278400,
+    "total package",
+    "staged interface acceptance and documented handover",
+    "interface|acceptance",
+    "Internal engineers can deliver priority interfaces.",
+    [
+      [
+        "Cost driver",
+        "adapter|connector",
+        "Validated adapters exist for two systems.",
+        11520
+      ],
+      [
+        "Scope flexibility",
+        "testing|validation",
+        "Your test harness reduces our effort.",
+        6400
+      ],
+      [
+        "Conditional structure",
+        "interface|acceptance",
+        "Staged acceptance reduces rework.",
+        0
+      ],
+      [
+        "Black swan",
+        "partner|priority",
+        "The partner needs to close the overdue project before review.",
+        7680
+      ]
+    ]
+  ],
+  [
+    "branch-connectivity",
+    "The Branch Connectivity Bid",
+    "Corporate",
+    "Advanced",
+    "Riley Ash",
+    "Telecom account manager",
+    "Consolidate branch circuits while retaining uptime and exit terms.",
+    480000,
+    388800,
+    432000,
+    460800,
+    417600,
+    "total package",
+    "staged activation and verified coverage",
+    "activation|coverage",
+    "Retain existing carriers at priority sites.",
+    [
+      [
+        "Cost driver",
+        "fiber|infrastructure",
+        "Several sites already have compatible fiber.",
+        12960
+      ],
+      [
+        "Scope flexibility",
+        "install|visit",
+        "Coordinated installation avoids duplicate visits.",
+        7200
+      ],
+      [
+        "Conditional structure",
+        "activation|coverage",
+        "Staggered activation matches provisioning capacity.",
+        0
+      ],
+      [
+        "Black swan",
+        "growth|priority",
+        "We need a reference for regional expansion.",
+        8640
+      ]
+    ]
+  ],
+  [
+    "laptop-refresh",
+    "The Laptop Refresh",
+    "Corporate",
+    "Intermediate",
+    "Sasha Bell",
+    "Hardware reseller",
+    "Purchase laptops with verified specifications and warranty.",
+    195000,
+    152100,
+    175500,
+    187200,
+    169650,
+    "total package",
+    "batch delivery and verified device configuration",
+    "batch|delivery",
+    "A second reseller offers compliant models.",
+    [
+      [
+        "Cost driver",
+        "stock|inventory",
+        "The configuration is held in regional inventory.",
+        7898
+      ],
+      [
+        "Scope flexibility",
+        "dock|accessory",
+        "Bundled docks duplicate existing equipment.",
+        4388
+      ],
+      [
+        "Conditional structure",
+        "batch|delivery",
+        "Batch delivery lowers handling cost.",
+        0
+      ],
+      [
+        "Black swan",
+        "quota|priority",
+        "A manufacturer volume incentive is available.",
+        5264
+      ]
+    ]
+  ],
+  [
+    "qa-services",
+    "The Testing Service Contract",
+    "Corporate",
+    "Advanced",
+    "Devin Hall",
+    "QA services director",
+    "Negotiate independent testing with measurable release coverage.",
+    215000,
+    176300,
+    193500,
+    206400,
+    187050,
+    "total package",
+    "scheduled releases and written coverage",
+    "release|coverage",
+    "Extend internal QA and buy targeted testing.",
+    [
+      [
+        "Cost driver",
+        "automation|framework",
+        "A validated regression framework can be reused.",
+        4838
+      ],
+      [
+        "Scope flexibility",
+        "staff|capacity",
+        "Your team covers several routine tests.",
+        2688
+      ],
+      [
+        "Conditional structure",
+        "release|coverage",
+        "Predictable release dates avoid rush premiums.",
+        0
+      ],
+      [
+        "Black swan",
+        "deadline|priority",
+        "A large client postponed its testing cycle.",
+        3224
+      ]
+    ]
+  ],
+  [
+    "distribution-contract",
+    "The Distribution Contract",
+    "Corporate",
+    "Expert",
+    "Cameron West",
+    "Logistics director",
+    "Renegotiate distribution with tracking and damage accountability.",
+    680000,
+    516800,
+    612000,
+    652800,
+    591600,
+    "total package",
+    "predictable shipment bands and documented service levels",
+    "shipment|band",
+    "Retain a backup carrier for critical routes.",
+    [
+      [
+        "Cost driver",
+        "backhaul|route",
+        "Return capacity exists on several lanes.",
+        33660
+      ],
+      [
+        "Scope flexibility",
+        "pallet|handling",
+        "Standard pallets reduce manual handling.",
+        18700
+      ],
+      [
+        "Conditional structure",
+        "shipment|band",
+        "Volume commitments reduce staffing uncertainty.",
+        0
+      ],
+      [
+        "Black swan",
+        "network|priority",
+        "Your shipments help balance a new route.",
+        22440
+      ]
+    ]
+  ],
+  [
+    "office-rollout",
+    "The Office Furniture Rollout",
+    "Corporate",
+    "Intermediate",
+    "Cleo Grant",
+    "Furniture representative",
+    "Furnish an office with accessible layout and verified specifications.",
+    128000,
+    101120,
+    115200,
+    122880,
+    111360,
+    "total package",
+    "consolidated installation and standard finishes",
+    "installation|finish",
+    "Reuse suitable furniture and source remaining items.",
+    [
+      [
+        "Cost driver",
+        "stock|inventory",
+        "A canceled project left standard desks in stock.",
+        4608
+      ],
+      [
+        "Scope flexibility",
+        "fabric|standard",
+        "Standard finishes avoid custom charges.",
+        2560
+      ],
+      [
+        "Conditional structure",
+        "installation|finish",
+        "One installation window reduces dispatch cost.",
+        0
+      ],
+      [
+        "Black swan",
+        "reference|priority",
+        "We need a documented installation of this collection.",
+        3072
+      ]
+    ]
+  ],
+  [
+    "assurance-engagement",
+    "The Assurance Engagement",
+    "Corporate",
+    "Advanced",
+    "Parker James",
+    "Independent assessment partner",
+    "Negotiate an authorized assessment without compromising independence or scope.",
+    155000,
+    125550,
+    139500,
+    148800,
+    134850,
+    "total package",
+    "early evidence access and defined assessment window",
+    "window|scope",
+    "Obtain an equivalent independent assessment quote.",
+    [
+      [
+        "Cost driver",
+        "evidence|document",
+        "Organized evidence reduces collection hours.",
+        4185
+      ],
+      [
+        "Scope flexibility",
+        "staff|capacity",
+        "A qualified assessor is available off peak.",
+        2325
+      ],
+      [
+        "Conditional structure",
+        "window|scope",
+        "Clear approved boundaries reduce contingency.",
+        0
+      ],
+      [
+        "Black swan",
+        "deadline|priority",
+        "Another engagement was postponed.",
+        2790
+      ]
+    ]
+  ],
+  [
+    "managed-print-reset",
+    "The Managed Print Reset",
+    "Corporate",
+    "Intermediate",
+    "Morgan Lake",
+    "Print account director",
+    "Negotiate transparent page charges and device ownership.",
+    96000,
+    74880,
+    86400,
+    92160,
+    83520,
+    "total package",
+    "verified page volumes and scheduled replacement",
+    "page|replacement",
+    "Keep existing printers pending a competing proposal.",
+    [
+      [
+        "Cost driver",
+        "usage|volume",
+        "Actual counts are below the quote baseline.",
+        3888
+      ],
+      [
+        "Scope flexibility",
+        "device|reuse",
+        "Several installed devices can remain under support.",
+        2160
+      ],
+      [
+        "Conditional structure",
+        "replacement|schedule",
+        "Staging avoids installation premiums.",
+        0
+      ],
+      [
+        "Black swan",
+        "retention|priority",
+        "Verified fleet reductions qualify for a renewal credit.",
+        2592
+      ]
+    ]
+  ],
+  [
+    "analytics-platform",
+    "The Analytics Platform",
+    "Corporate",
+    "Expert",
+    "Quinn Hart",
+    "Analytics vendor",
+    "Negotiate reporting licenses with portability and usage rights.",
+    390000,
+    319800,
+    351000,
+    374400,
+    339300,
+    "total package",
+    "defined user tiers and documented export",
+    "tier|export",
+    "Keep existing critical reporting tools.",
+    [
+      [
+        "Cost driver",
+        "usage|viewer",
+        "Most users need viewer rather than creator rights.",
+        8775
+      ],
+      [
+        "Scope flexibility",
+        "module|overlap",
+        "Premium modules duplicate existing capabilities.",
+        4875
+      ],
+      [
+        "Conditional structure",
+        "export|portability",
+        "Standard export terms simplify review.",
+        0
+      ],
+      [
+        "Black swan",
+        "adoption|priority",
+        "A rollout reference supports industry adoption goals.",
+        5850
+      ]
+    ]
+  ],
+  [
+    "water-heater",
+    "The Water Heater Replacement",
+    "Everyday",
+    "Intermediate",
+    "Riley North",
+    "Plumbing contractor",
+    "Replace a water heater with verified sizing, compliant installation and warranty.",
+    4600,
+    3496,
+    4140,
+    4416,
+    4002,
+    "total package",
+    "flexible weekday installation and written scope",
+    "weekday|install",
+    "A licensed alternative installer can quote equivalent equipment.",
+    [
+      [
+        "Cost driver",
+        "stock|supplier",
+        "An approved equivalent unit is discounted.",
+        228
+      ],
+      [
+        "Scope flexibility",
+        "route|travel",
+        "Our crew has another appointment nearby.",
+        127
+      ],
+      [
+        "Conditional structure",
+        "weekday|install",
+        "Flexible weekdays avoid overtime.",
+        0
+      ],
+      [
+        "Black swan",
+        "cancellation|priority",
+        "A replacement appointment was canceled.",
+        151
+      ]
+    ]
+  ],
+  [
+    "fence-replacement",
+    "The Fence Replacement",
+    "Everyday",
+    "Intermediate",
+    "Jesse Cole",
+    "Fence contractor",
+    "Replace fencing with verified measurements, materials and boundaries.",
+    12600,
+    9954,
+    11340,
+    12096,
+    10962,
+    "total package",
+    "scheduled access and documented specification",
+    "schedule|access",
+    "Obtain a second equivalent written quote.",
+    [
+      [
+        "Cost driver",
+        "material|supplier",
+        "The specified boards are discounted.",
+        454
+      ],
+      [
+        "Scope flexibility",
+        "layout|crew",
+        "Clear access reduces handling time.",
+        252
+      ],
+      [
+        "Conditional structure",
+        "schedule|window",
+        "A flexible start fills a crew opening.",
+        0
+      ],
+      [
+        "Black swan",
+        "nearby|priority",
+        "We can coordinate with another nearby job.",
+        302
+      ]
+    ]
+  ],
+  [
+    "pool-renovation",
+    "The Pool Renovation",
+    "Everyday",
+    "Advanced",
+    "Taylor Stone",
+    "Pool contractor",
+    "Renovate a pool with safe equipment, documented scope and warranty.",
+    28000,
+    22680,
+    25200,
+    26880,
+    24360,
+    "total package",
+    "off-peak schedule and written finish",
+    "finish|schedule",
+    "A second qualified contractor offers comparable work.",
+    [
+      [
+        "Cost driver",
+        "stock|material",
+        "The specified finish is in stock.",
+        756
+      ],
+      [
+        "Scope flexibility",
+        "equipment|pump",
+        "Existing compliant equipment can be retained.",
+        420
+      ],
+      [
+        "Conditional structure",
+        "schedule|window",
+        "An off-peak slot avoids premium scheduling.",
+        0
+      ],
+      [
+        "Black swan",
+        "capacity|priority",
+        "A commercial project moved, freeing a crew.",
+        504
+      ]
+    ]
+  ],
+  [
+    "photography-package",
+    "The Photography Package",
+    "Everyday",
+    "Intermediate",
+    "Ari Wells",
+    "Photography studio",
+    "Book event photography with explicit rights and deliverables.",
+    6200,
+    4836,
+    5580,
+    5952,
+    5394,
+    "total package",
+    "defined coverage hours and documented rights",
+    "coverage|hours",
+    "An independent photographer has comparable work.",
+    [
+      [
+        "Cost driver",
+        "date|availability",
+        "The date is outside peak demand.",
+        251
+      ],
+      [
+        "Scope flexibility",
+        "album|edit",
+        "A bundled album is unnecessary.",
+        140
+      ],
+      [
+        "Conditional structure",
+        "coverage|hours",
+        "Defined hours simplify staffing.",
+        0
+      ],
+      [
+        "Black swan",
+        "booking|priority",
+        "The studio has a gap near your date.",
+        167
+      ]
+    ]
+  ],
+  [
+    "group-travel",
+    "The Group Travel Contract",
+    "Everyday",
+    "Advanced",
+    "Emery Hill",
+    "Tour coordinator",
+    "Arrange group travel with inclusions and cancellation protection.",
+    22500,
+    18450,
+    20250,
+    21600,
+    19575,
+    "total package",
+    "flexible dates and confirmed group inclusions",
+    "date|group",
+    "Book comparable transport and rooms separately.",
+    [
+      [
+        "Cost driver",
+        "seat|capacity",
+        "Reserved seats remain unfilled.",
+        506
+      ],
+      [
+        "Scope flexibility",
+        "transfer|meal",
+        "A transfer duplicates your existing booking.",
+        281
+      ],
+      [
+        "Conditional structure",
+        "date|group",
+        "Flexible dates reduce coordination expense.",
+        0
+      ],
+      [
+        "Black swan",
+        "minimum|priority",
+        "We need to fill a minimum group departure.",
+        338
+      ]
+    ]
+  ],
+  [
+    "summer-program",
+    "The Summer Program",
+    "Everyday",
+    "Intermediate",
+    "Skyler Fox",
+    "Program coordinator",
+    "Negotiate a family program with supervision and refund terms.",
+    7800,
+    5928,
+    7020,
+    7488,
+    6786,
+    "total package",
+    "consistent session dates and written attendance policy",
+    "session|attendance",
+    "Choose another comparable supervised program.",
+    [
+      [
+        "Cost driver",
+        "seat|enrollment",
+        "Selected sessions have open places.",
+        386
+      ],
+      [
+        "Scope flexibility",
+        "supplies|material",
+        "Some included supplies are already owned.",
+        215
+      ],
+      [
+        "Conditional structure",
+        "session|attendance",
+        "Consistent dates simplify staffing.",
+        0
+      ],
+      [
+        "Black swan",
+        "cohort|priority",
+        "A cohort needs more participants to run.",
+        257
+      ]
+    ]
+  ],
+  [
+    "home-office-upgrade",
+    "The Home Office Upgrade",
+    "Everyday",
+    "Intermediate",
+    "Alex Marsh",
+    "Equipment retailer",
+    "Buy ergonomic office equipment with returns and warranty.",
+    5400,
+    4266,
+    4860,
+    5184,
+    4698,
+    "total package",
+    "standard configuration and consolidated delivery",
+    "configuration|delivery",
+    "Purchase verified items separately.",
+    [
+      [
+        "Cost driver",
+        "stock|inventory",
+        "Standard desks are in stock.",
+        194
+      ],
+      [
+        "Scope flexibility",
+        "accessory|bundle",
+        "Bundled accessories duplicate your equipment.",
+        108
+      ],
+      [
+        "Conditional structure",
+        "configuration|delivery",
+        "One delivery reduces freight charges.",
+        0
+      ],
+      [
+        "Black swan",
+        "incentive|priority",
+        "A manufacturer bundle incentive is available.",
+        130
+      ]
+    ]
+  ],
+  [
+    "certification-cohort",
+    "The Certification Cohort",
+    "Career",
+    "Intermediate",
+    "Dana Moss",
+    "Training provider",
+    "Negotiate team certification with exam inclusions and rescheduling terms.",
+    18400,
+    14904,
+    16560,
+    17664,
+    16008,
+    "total package",
+    "fixed cohort dates and written exam inclusions",
+    "date|exam",
+    "Use self-study and separate exams.",
+    [
+      [
+        "Cost driver",
+        "seat|capacity",
+        "An instructor-led cohort has unused seats.",
+        497
+      ],
+      [
+        "Scope flexibility",
+        "material|license",
+        "Existing materials can be credited.",
+        276
+      ],
+      [
+        "Conditional structure",
+        "exam|date",
+        "A fixed calendar simplifies exam administration.",
+        0
+      ],
+      [
+        "Black swan",
+        "enrollment|priority",
+        "The provider needs to meet an enrollment threshold.",
+        331
+      ]
+    ]
+  ],
+  [
+    "executive-coaching",
+    "The Coaching Engagement",
+    "Career",
+    "Advanced",
+    "Reese Gray",
+    "Coaching partner",
+    "Purchase leadership coaching with confidentiality and clear scope.",
+    42000,
+    32760,
+    37800,
+    40320,
+    36540,
+    "total package",
+    "scheduled sessions and written confidentiality boundaries",
+    "session|schedule",
+    "Compare an equivalent qualified independent coach.",
+    [
+      [
+        "Cost driver",
+        "calendar|availability",
+        "A coach has open availability.",
+        1701
+      ],
+      [
+        "Scope flexibility",
+        "assessment|tool",
+        "You have completed an equivalent assessment.",
+        945
+      ],
+      [
+        "Conditional structure",
+        "session|schedule",
+        "Predictable blocks reduce coordination effort.",
+        0
+      ],
+      [
+        "Black swan",
+        "growth|priority",
+        "The firm is developing a repeatable coaching package.",
+        1134
+      ]
+    ]
+  ],
+  [
+    "conference-group-rate",
+    "The Conference Group Rate",
+    "Career",
+    "Intermediate",
+    "Blair Lane",
+    "Conference coordinator",
+    "Negotiate team registration with transfer and cancellation terms.",
+    15600,
+    12792,
+    14040,
+    14976,
+    13572,
+    "total package",
+    "confirmed attendee band and written transfer policy",
+    "attendee|transfer",
+    "Attend an equivalent event or buy remote access.",
+    [
+      [
+        "Cost driver",
+        "seat|allocation",
+        "Group registration capacity is available.",
+        351
+      ],
+      [
+        "Scope flexibility",
+        "workshop|package",
+        "Optional workshops are unnecessary.",
+        195
+      ],
+      [
+        "Conditional structure",
+        "attendee|transfer",
+        "Confirmed bands reduce administrative work.",
+        0
+      ],
+      [
+        "Black swan",
+        "attendance|priority",
+        "The organizer needs stronger attendance in this track.",
+        234
       ]
     ]
   ]
