@@ -5,11 +5,11 @@ Independent fictional negotiation training game inspired by tactical empathy and
 ## Run locally
 Open index.html in a modern browser or use a static server. No dependencies, API keys, subscriptions or external inference calls. Progress is saved in the current browser.
 
-## v0.29 — feature branch
-- 62 authored buyer missions, five personalities, 12 technique drills, replay, career progression and custom rehearsals.
+## v0.31 — feature branch
+- 82 authored buyer missions, five personalities, 12 technique drills, replay, career progression and custom rehearsals.
 - Adaptive recommendations, structured preparation worksheet and bargaining trainer.
 - Optional browser read-aloud and microphone dictation with manual review before sending; keyboard dictation fallback. Browser providers may process speech externally. Use voice while stationary; avoid confidential material.
-- 9,999 reproducible seeds per standard case (619,938 case/seed combinations, not unique authored stories or necessarily unique parameter sets).
+- 9,999 reproducible seeds per standard case (819,918 case/seed combinations, not unique authored stories or necessarily unique parameter sets).
 - Context-aware deterministic dialogue with personality-specific responses about current price, timing, scope, approval, alternatives and verification. Reuses disclosed topics and avoids recent repeated replies; no new authority, facts or concessions from the dialogue fallback. Not generative AI.
 - Eight guided nonfinancial conflict scenarios.
 - Six original seller missions, independent buyer approval limits and conditional packages.
@@ -51,13 +51,18 @@ Open index.html in a modern browser or use a static server. No dependencies, API
 ## Installable PWA package (v0.27–v0.29)
 Run `node scripts/build-pwa.mjs` with Node 20+ and serve or publish only the resulting `dist/` directory over HTTPS (localhost also works for development). This generates the manifest, 192/512px PNG icons, Apple touch icon and app shell/service worker. On iPhone, Safari > Share > Add to Home Screen. Once the shell has successfully cached, practice can run offline; public data research and some browser speech features require connectivity. The service worker only caches same-origin shell assets, never research responses. Storage remains browser-local, and actual iPhone installation and browser testing remain outstanding. No Cloudflare deployment configuration or paid binding has been added.
 
+## Mission expansion and mastery (v0.30–v0.31)
+- 20 additional original buyer scenarios covering enterprise procurement, vendor services, everyday purchases and professional development; 100 original scenarios total (82 buyer, six seller, eight conflict, four committee). The new scenarios use authored facts and a shared fictional pricing model with five target ratios; not real market valuations. All new cases passed discovery and target agreement checks.
+- Resumable 16-question skill mastery assessment across empathy, discovery, bargaining discipline and verification, with answer explanations after completion and the last 20 completed benchmarks saved locally. Fixed original question set, not a validated assessment or adaptive unseen retest.
+- GitHub Actions release validation on pushes and pull requests, running the Node release script and a headless Chrome smoke check for rendered home-screen elements. Read-only repository permissions, no paid inference, no deploy step. Workflow is committed; successful execution has not yet been confirmed.
+
 ## Testing
 Run `node scripts/check-release.mjs` to run all test scripts and build/check the static PWA package. The combined release command is committed but has not been executed in a real Node checkout in this session.
 With Node 20+ and no dependencies:
-- `node test/standalone.mjs` — 603 logic assertions.
+- `node test/standalone.mjs` — 723 logic assertions.
 - `node test/advanced.mjs` — 281 logic assertions.
-- `node test/follow-through.mjs` — 1,798 logic assertions.
-- `node test/campaigns.mjs` — 384 logic assertions.
+- `node test/follow-through.mjs` — 2,378 logic assertions.
+- `node test/campaigns.mjs` — 524 logic assertions.
 - `node test/car-lab.mjs` — 126 logic assertions.
 - `node test/dealer-desk.mjs` — 18 logic assertions.
 - `node test/dealer-arena.mjs` — 19 logic assertions.
@@ -71,12 +76,13 @@ With Node 20+ and no dependencies:
 - `node test/home-workspaces.mjs` — 16 logic assertions.
 - `node test/grounded-dialogue.mjs` — 10 logic assertions.
 - `node test/pwa-cache.mjs` — 10 mock service-worker assertions.
-- `node test/ui-mock.mjs` — 52 simulated DOM assertions.
+- `node test/mastery.mjs` — 9 logic assertions.
+- `node test/ui-mock.mjs` — 58 simulated DOM assertions.
 
-4,067 logic assertions, 52 mock-DOM assertions and 10 mock service-worker assertions (4,129 total) passed against the standalone code, plus syntax validation. The coding environment uses JSON cloning for JSON-only game states. The full modular v0.3 archive is not yet migrated. Actual browser, microphone and live deployment testing remain outstanding. A mock DOM is not a real browser.
+4,916 logic assertions, 58 mock-DOM assertions and 10 mock service-worker assertions (4,984 total) passed against the standalone code, plus syntax validation. The coding environment uses JSON cloning for JSON-only game states. The full modular v0.3 archive is not yet migrated. Actual browser, microphone and live deployment testing remain outstanding. A mock DOM is not a real browser.
 
 ## Deployment / cost boundary
 v0.3 was uploaded to Cloudflare Workers and its public URL enabled. This branch is not merged or deployed. No paid APIs, subscriptions, or cloud inference bindings are connected. Hidden case data is included in the standalone client, so it is hidden during normal play, not secured against source inspection. Future AI and account sync require verified free-tier eligibility and enforced cost limits with deterministic fallback. No secrets in this public repository.
 
 ## Next
-Actual browser validation; expand authored case library from 80 total to 100; free-tier AI with cost protection; nonfinancial free-text mode; richer multi-party conversation; authenticated synchronization; safe stationary voice practice.
+Actual browser validation; validate the completed 100-scenario library in a browser; free-tier AI with cost protection; nonfinancial free-text mode; richer multi-party conversation; authenticated synchronization; safe stationary voice practice.
