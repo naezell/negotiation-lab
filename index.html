@@ -2,7 +2,7 @@
 .filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin-bottom:14px}.filters input,select{display:block;width:100%;margin-top:6px;padding:10px;background:#0e1821;color:var(--ink);border:1px solid var(--line);border-radius:8px;font:inherit;min-height:44px}.drill-options{display:grid;gap:8px}.drill-options button{text-align:left}.case small{display:inline-block;margin-left:4px}.dossier textarea{font-size:13px}@media(max-width:720px){.filters{grid-template-columns:1fr 1fr}.filters label:first-child{grid-column:1/-1}}
 .workspace-hidden{display:none!important}
 body{padding-top:env(safe-area-inset-top,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-</style></head><body><header><div class="brand">NEGOTIATION <span>LAB</span> / FIELD AGENCY</div><div class="actions"><span id="mode" class="tag">Campaign</span><button id="home" hidden>Case files</button></div></header><main id="main"></main><footer class="foot">Prototype v0.40 · Local, rule-based counterpart and coaching · Original fictional scenarios · Independent project inspired by negotiation principles; not affiliated with Chris Voss or Black Swan Group.</footer><script type="module">// All scenarios are fictional. Numbers are authored game parameters, not market estimates.
+</style></head><body><header><div class="brand">NEGOTIATION <span>LAB</span> / FIELD AGENCY</div><div class="actions"><span id="mode" class="tag">Campaign</span><button id="home" hidden>Case files</button></div></header><main id="main"></main><footer class="foot">Prototype v0.41 · Local, rule-based counterpart and coaching · Original fictional scenarios · Independent project inspired by negotiation principles; not affiliated with Chris Voss or Black Swan Group.</footer><script type="module">// All scenarios are fictional. Numbers are authored game parameters, not market estimates.
 const rows = [
 ['salary','The Compensation Ceiling','Career','Advanced','Jordan Ellis','Staffing agency director','Negotiate the annual cost of a specialist staffing placement while preserving the role and candidate compensation.',145000,120000,135000,140000,135000,'annual package','later start and defined performance review','start|review|date','A competing staffing agency offers a viable alternative.', [['Budget timing','budget|cycle|quarter','The budget resets next month.',5000],['Internal equity','equity|band|grade','The role was approved in a different salary band.',3000],['Start flexibility','start|review|date','A delayed start lets me move funds across quarters.',0],['Black swan','priority|success|vacancy|what happens','The project sponsor has authorized a special exception to fill the vacancy.',7000]]],
 ['lease','The Empty Office','Corporate','Intermediate','Sam Patel','Commercial leasing broker','Negotiate a three-year office lease with suitable exit provisions.',96000,72000,85000,92000,85000,'annual rent','three-year lease with agreed exit clause','term|years|lease|exit','A smaller office is available nearby.',[['Vacancy','vacancy|empty|occupancy','The suite has been vacant for eight months.',5000],['Fit-out','fit.out|improvement|build','The prior tenant left usable furniture and fixtures.',3000],['Term','term|years|lease','The owner values a stable three-year tenant.',0],['Black swan','lender|pressure|deadline|what happens','The owner needs a signed lease before a refinancing review.',6000]]],
@@ -2350,7 +2350,7 @@ function ackermanPlan(target){if(!Number.isSafeInteger(target)||target<1)throw E
 
 
 function advancedReport(c,s){
- const entries=s.notes||[],player=s.transcript.filter(x=>x.role==='player'),offers=player.map((m,i)=>({turn:i+1,amount:Number(m.text.match(/^Offer: \$([\d,]+)/)?.[1].replaceAll(',',''))})).filter(x=>Number.isFinite(x.amount)&&x.amount>0);
+ const entries=s.notes||[],offers=entries.filter(n=>n.action==='offer'&&Number.isSafeInteger(n.amount)&&n.amount>0).map(n=>({turn:n.turn,amount:n.amount}));
  const counts={};for(const n of entries)for(const k of n.tags||[])counts[k]=(counts[k]||0)+1;
  const findings=[];const add=(kind,turn,feedback,alternative)=>findings.push({kind,turn,feedback,alternative});
  const firstOffer=offers[0],firstDiscovery=entries.find(n=>n.feedback.startsWith('You uncovered'));
@@ -2436,7 +2436,7 @@ function transition(c,state,action,analysis=null){
  if(s.status==='active'&&s.turn>=profile.pace){s.status='timeout';s.deal=null;reply+=' We are out of time for today.';}
  if(action.type==='message'&&s.status==='active'&&s.found.length===state.found.length&&!tags.includes('hostile')&&!tags.includes('no-oriented')&&!state.transcript.some(m=>m.role==='player'&&m.text.trim().toLowerCase()===String(action.text||'').trim().toLowerCase())&&(!tags.length||!tags.filter(k=>k!=='hostile').every(k=>(state.skills[k]||0)>=3))){const contextual=groundedDialogue(action.text,c,s,state,tags);if(contextual){reply=contextual.reply;feedback=contextual.feedback;}}
  if(c.carTactic&&action.type==='message'&&s.status==='active'&&!tags.includes('hostile')&&s.found.length===state.found.length){const follow=carTacticFollowup(c.carTactic,action.text,s.turn);if(follow){reply=follow.reply;feedback=follow.handled?'You addressed the modeled sales tactic. Continue checking the itemized terms.':'The salesperson is returning to a modeled sales tactic; clarify the total or the relevant condition.';}}
- s.transcript.push({role:'opponent',text:reply});s.notes.push({turn:s.turn,feedback,tags});return s;
+ s.transcript.push({role:'opponent',text:reply});s.notes.push({turn:s.turn,feedback,tags,action:action.type,...(action.type==='offer'?{amount:Number(action.amount),conditional:Boolean(action.trade)}:{})});return s;
 }
 function debrief(c,s){
  const discovery=Math.round(s.found.length/c.facts.length*100),skills=Math.min(100,Object.keys(s.skills).filter(x=>x!=='hostile').length*17), discipline=s.playerOffers.length?Math.round(100*s.playerOffers.filter(n=>n<=c.limit).length/s.playerOffers.length):50;
@@ -4061,6 +4061,23 @@ function mountProgressDashboard(){
  const refresh=el("button","Refresh performance dashboard");refresh.type="button";refresh.onclick=paint;panel.append(refresh,out);paint();root.querySelector(".hero")?.after(panel);
 }
 const renderDashboardBase=render;render=function(){renderDashboardBase();mountProgressDashboard()};
+function transcriptReview(c,s){
+ const entries=Array.isArray(s.notes)?s.notes:[],turns=s.transcript.filter(x=>x.role==="player"),replies=s.transcript.filter(x=>x.role==="opponent").slice(1);
+ const rows=entries.map((n,i)=>({turn:n.turn,action:n.action||"legacy",player:turns[i]?.text||"",reply:replies[i]?.text||"",tags:n.tags||[],feedback:n.feedback||"",amount:n.action==="offer"?n.amount:null}));
+ const report=advancedReport(c,s),unknown=rows.filter(r=>r.action==="legacy").length;
+ const actualOffers=rows.filter(r=>r.action==="offer"),discoveries=rows.filter(r=>r.feedback.startsWith("You uncovered"));
+ const focus=report.findings.length?report.findings[0].alternative:"Review which questions produced useful information and how the agreement will be verified.";
+ return {rows,findings:report.findings,discoveries,actualOffers,unknown,focus};
+}
+function mountTranscriptReview(){
+ if(!state||state.status==="active"||!c)return;
+ const root=$("main"),el=(tag,t,cls)=>{const e=document.createElement(tag);if(t!==undefined)e.textContent=t;if(cls)e.className=cls;return e};
+ const panel=el("details",undefined,"panel");panel.append(el("summary","Transcript coach — review your decisions"),el("p","Review the actual exchange, recognized techniques and engine feedback. Suggestions are rule-based, not an independent AI judgment. Older saved turns without recorded action types are not counted as formal offers."));
+ const r=transcriptReview(c,state);panel.append(el("p",`${r.discoveries.length} recorded discoveries · ${r.actualOffers.length} recorded formal offers · ${r.unknown} legacy turns`),el("h3","Recommended next move to practice"),el("p",r.focus));
+ for(const row of r.rows){const part=el("section",undefined,"panel");part.append(el("h3",`Turn ${row.turn} — ${row.action}`),el("p","You: "+row.player),el("p","Counterpart: "+row.reply),el("p","Recognized techniques: "+(row.tags.join(", ")||"None recognized")),el("p",row.feedback));for(const x of r.findings.filter(x=>x.turn===row.turn))part.append(el("p",x.kind+": "+x.feedback),el("p","Alternative to practice: "+x.alternative));panel.append(part);}
+ root.append(panel);
+}
+const renderTranscriptBase=render;render=function(){renderTranscriptBase();mountTranscriptReview()};
 const renderOrganizedBase=render;render=function(){renderOrganizedBase();organizeHome()};
 function mountInstallGuide(){
  if(state)return;const root=$("main"),hero=root.querySelector(".hero");if(!hero)return;
