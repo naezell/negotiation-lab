@@ -2,7 +2,7 @@
 .filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin-bottom:14px}.filters input,select{display:block;width:100%;margin-top:6px;padding:10px;background:#0e1821;color:var(--ink);border:1px solid var(--line);border-radius:8px;font:inherit;min-height:44px}.drill-options{display:grid;gap:8px}.drill-options button{text-align:left}.case small{display:inline-block;margin-left:4px}.dossier textarea{font-size:13px}@media(max-width:720px){.filters{grid-template-columns:1fr 1fr}.filters label:first-child{grid-column:1/-1}}
 .workspace-hidden{display:none!important}
 body{padding-top:env(safe-area-inset-top,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-</style></head><body><header><div class="brand">NEGOTIATION <span>LAB</span> / FIELD AGENCY</div><div class="actions"><span id="mode" class="tag">Campaign</span><button id="home" hidden>Case files</button></div></header><main id="main"></main><footer class="foot">Prototype v0.28 · Local, rule-based counterpart and coaching · Original fictional scenarios · Independent project inspired by negotiation principles; not affiliated with Chris Voss or Black Swan Group.</footer><script type="module">// All scenarios are fictional. Numbers are authored game parameters, not market estimates.
+</style></head><body><header><div class="brand">NEGOTIATION <span>LAB</span> / FIELD AGENCY</div><div class="actions"><span id="mode" class="tag">Campaign</span><button id="home" hidden>Case files</button></div></header><main id="main"></main><footer class="foot">Prototype v0.29 · Local, rule-based counterpart and coaching · Original fictional scenarios · Independent project inspired by negotiation principles; not affiliated with Chris Voss or Black Swan Group.</footer><script type="module">// All scenarios are fictional. Numbers are authored game parameters, not market estimates.
 const rows = [
 ['salary','The Compensation Ceiling','Career','Advanced','Jordan Ellis','Staffing agency director','Negotiate the annual cost of a specialist staffing placement while preserving the role and candidate compensation.',145000,120000,135000,140000,135000,'annual package','later start and defined performance review','start|review|date','A competing staffing agency offers a viable alternative.', [['Budget timing','budget|cycle|quarter','The budget resets next month.',5000],['Internal equity','equity|band|grade','The role was approved in a different salary band.',3000],['Start flexibility','start|review|date','A delayed start lets me move funds across quarters.',0],['Black swan','priority|success|vacancy|what happens','The project sponsor has authorized a special exception to fill the vacancy.',7000]]],
 ['lease','The Empty Office','Corporate','Intermediate','Sam Patel','Commercial leasing broker','Negotiate a three-year office lease with suitable exit provisions.',96000,72000,85000,92000,85000,'annual rent','three-year lease with agreed exit clause','term|years|lease|exit','A smaller office is available nearby.',[['Vacancy','vacancy|empty|occupancy','The suite has been vacant for eight months.',5000],['Fit-out','fit.out|improvement|build','The prior tenant left usable furniture and fixtures.',3000],['Term','term|years|lease','The owner values a stable three-year tenant.',0],['Black swan','lender|pressure|deadline|what happens','The owner needs a signed lease before a refinancing review.',6000]]],
@@ -1552,6 +1552,7 @@ function transition(c,state,action,analysis=null){
  }else throw Error('Unknown action');
  if(s.status==='active'&&s.pressure>=6){s.status='impasse';s.deal=null;reply='I am ending this conversation. We can try again when we can discuss this professionally.';}
  if(s.status==='active'&&s.turn>=profile.pace){s.status='timeout';s.deal=null;reply+=' We are out of time for today.';}
+ if(action.type==='message'&&s.status==='active'&&s.found.length===state.found.length&&!tags.includes('hostile')&&!tags.includes('no-oriented')&&!state.transcript.some(m=>m.role==='player'&&m.text.trim().toLowerCase()===String(action.text||'').trim().toLowerCase())&&(!tags.length||!tags.filter(k=>k!=='hostile').every(k=>(state.skills[k]||0)>=3))){const contextual=groundedDialogue(action.text,c,s,state,tags);if(contextual){reply=contextual.reply;feedback=contextual.feedback;}}
  if(c.carTactic&&action.type==='message'&&s.status==='active'&&!tags.includes('hostile')&&s.found.length===state.found.length){const follow=carTacticFollowup(c.carTactic,action.text,s.turn);if(follow){reply=follow.reply;feedback=follow.handled?'You addressed the modeled sales tactic. Continue checking the itemized terms.':'The salesperson is returning to a modeled sales tactic; clarify the total or the relevant condition.';}}
  s.transcript.push({role:'opponent',text:reply});s.notes.push({turn:s.turn,feedback,tags});return s;
 }
@@ -1691,6 +1692,35 @@ function contextualReply(text,c,s){
  if(/\b(time|schedule|deadline|timing|date|quarter)\b/.test(t))return 'Timing can matter to the structure of an agreement. Which dates or dependencies are fixed for you?';
  if(s.found.length&&/\b(understand|important|concern|priority|sounds|seems)\b/.test(t)){const known=c.facts.filter(f=>s.found.includes(f.id)).at(-1);return `We have discussed ${known.topic.toLowerCase()}. How would you use that information to make the proposal workable?`;}
  return ['What would you like to change about the proposal?','Which part of the arrangement is creating difficulty for you?','I need to understand the trade-off you are suggesting. Could you clarify?'][(s.turn-1)%3];
+}
+function groundedDialogue(text,c,s,previous,tags){
+ const t=String(text||"").toLowerCase(),p=s.personality;
+ const known=c.facts.filter(f=>s.found.includes(f.id));
+ const relevant=known.find(f=>new RegExp(f.keywords,"i").test(t));
+ const recent=known.at(-1);
+ let theme=null;
+ if(/\b(why|what|how|can|could|would)\b/.test(t)&&/\b(approve|approval|authority|sign.off|decision maker|manager|committee)\b/.test(t))theme="authority";
+ else if(/\b(write|written|document|contract|guarantee|verify|implementation|deliverables|acceptance)\b/.test(t))theme="verification";
+ else if(/\b(price|rate|cost|budget|discount|expensive|afford)\b/.test(t))theme="price";
+ else if(/\b(alternative|competitor|another quote|other vendor|walk away|other supplier)\b/.test(t))theme="alternative";
+ else if(/\b(risk|quality|scope|warranty|service|support|performance)\b/.test(t))theme="scope";
+ else if(/\b(deadline|schedule|timing|date|quarter|delivery)\b/.test(t))theme="timing";
+ else if(relevant||recent&&tags.includes("summary"))theme="known";
+ if(!theme)return null;
+ // Use only already disclosed facts, the public case brief, and the current authoritative quote.
+ const responses={
+ authority:["I cannot promise a different approval outcome just from this discussion. Which specific term needs authorization?","What would you need to see to establish approval authority?","Identify the exact change that needs approval."],
+ verification:["We should distinguish what has been discussed from what is actually agreed. Which commitment would you want documented?","What evidence and owner would establish that the commitment was met?","Specify the term you would verify before closing."],
+ price:[`The current proposal is ${money(s.offer)}${s.trade?" with "+c.trade:""}. Which part of that package is the obstacle?`,`At ${money(s.offer)}, what specific cost or requirement are you challenging?`,`The current proposal is ${money(s.offer)}. What change are you proposing in exchange?`],
+ alternative:["I hear that you have alternatives. Which verifiable difference matters most to your decision?","What makes the alternative comparable in scope and risk?","Which requirement would your alternative satisfy better?"],
+ scope:["We should be specific about the requested scope. What would have to be included for this arrangement to work?","Which service or performance requirement can we define objectively?","Which scope item is non-negotiable for you?"],
+ timing:["Which dates are fixed, and which can be adjusted?","What dependency or deadline should the proposal account for?","Tell me the one schedule constraint that matters most."],
+ known:[`We have discussed ${String((relevant||recent)?.topic||"the proposal").toLowerCase()}. How should that change the package?`,`Which specific commitment follows from our discussion of ${String((relevant||recent)?.topic||"the proposal").toLowerCase()}?`,`What concrete adjustment are you proposing based on what we discussed?`]
+ };
+ const variants=responses[theme],preferred=p==="analytical"?1:p==="assertive"?2:p==="guarded"?1:0;
+ let reply=variants[preferred];const recentReplies=previous.transcript.filter(m=>m.role==="opponent").slice(-3).map(m=>m.text);
+ if(recentReplies.includes(reply))reply=variants.find(x=>!recentReplies.includes(x))||variants[(preferred+1)%variants.length];
+ return {reply,theme,feedback:theme==="verification"||theme==="authority"?"You raised a verification or approval issue. A question alone does not establish authority or written agreement.":theme==="price"?"Discuss the current package; make a formal offer separately when ready.":"Connect this issue to concrete evidence or a reciprocal change."};
 }
 function appendDictation(existing,spoken){const a=String(existing||'').trim(),b=String(spoken||'').trim();return (a&&b?`${a} ${b}`:a||b).slice(0,1600);}
 function importedProgress(current,payload,library,drillList){
