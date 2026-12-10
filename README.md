@@ -5,7 +5,7 @@ Independent fictional negotiation training game inspired by tactical empathy and
 ## Run locally
 Open index.html in a modern browser or use a static server. No dependencies, API keys, subscriptions or external inference calls. Progress is saved in the current browser.
 
-## v0.40 — feature branch
+## v0.43 — feature branch
 - 82 authored buyer missions, five personalities, 12 technique drills, replay, career progression and custom rehearsals.
 - Adaptive recommendations, structured preparation worksheet and bargaining trainer.
 - Optional browser read-aloud and microphone dictation with manual review before sending; keyboard dictation fallback. Browser providers may process speech externally. Use voice while stationary; avoid confidential material.
@@ -74,8 +74,14 @@ Run `node scripts/build-pwa.mjs` with Node 20+ and serve or publish only the res
 - Performance dashboard: distinct standard buyer cases attempted, retained completed attempts, agreement/walk-away counts, recent metric averages, category coverage, mastery/drill history and separate specialized-mode bests. Score trend requires 20 recorded attempts (two ten-attempt windows). Missing evidence is not treated as zero; no cross-mode aggregate or scientifically validated score.
 - v0.37 GitHub Actions release validation succeeded (run 48645532445). v0.40 checks below executed in coding environment; latest CI pending verification.
 
+## Transcript coaching, strategy comparison and style adaptation (v0.41–v0.43)
+- Transcript coach on completed standard/custom buyer missions: turn-by-turn conversation, recognized techniques, discovered facts, actual formal offers, coaching findings and alternatives. New notes store actual action provenance rather than inferring formal offers from text; older notes lacking provenance are labeled legacy and excluded from formal-offer analysis. The review is rule-based and available in the current completed mission, not a permanent transcript archive.
+- Strategy Lab: compare discovery-first and price-first sequences using the same authored case, opponent profile, one to four messages and three nondecreasing conditional offers within the ceiling. Runs the real deterministic engine and shows both transcripts, agreement status, price, discoveries and score. Results do not count toward personal mission scores; this is a controlled fictional comparison, not evidence of universal effectiveness.
+- Style Lab: eight fictional communication-preference exercises, including insufficient evidence, followed by constructive response selection. Scores saved locally and shown in dashboard. Does not diagnose personality or infer deception.
+- v0.40 GitHub Actions release validation succeeded (run 48665056483). v0.43 checks below executed in coding environment; latest CI not yet confirmed.
+
 ## Testing
-Run `node scripts/check-release.mjs` to run all test scripts and build/check the static PWA package. The combined release command and Chrome smoke check passed in GitHub Actions for v0.31; v0.34 also passed; v0.37 also passed; latest v0.40 CI result not yet verified.
+Run `node scripts/check-release.mjs` to run all test scripts and build/check the static PWA package. The combined release command and Chrome smoke check passed in GitHub Actions for v0.31; v0.34 also passed; v0.37 also passed; v0.40 also passed; latest v0.43 CI result not yet verified.
 With Node 20+ and no dependencies:
 - `node test/standalone.mjs` — 723 logic assertions.
 - `node test/advanced.mjs` — 281 logic assertions.
@@ -104,9 +110,12 @@ With Node 20+ and no dependencies:
 - `node test/contract-lab.mjs` — 36 logic assertions.
 - `node test/custom-campaign.mjs` — 14 logic assertions.
 - `node test/performance-dashboard.mjs` — 9 logic assertions.
-- `node test/ui-mock.mjs` — 79 simulated DOM assertions.
+- `node test/transcript-coach.mjs` — 6 logic assertions.
+- `node test/strategy-lab.mjs` — 8 logic assertions.
+- `node test/style-lab.mjs` — 130 logic assertions.
+- `node test/ui-mock.mjs` — 82 simulated DOM assertions.
 
-5,269 logic assertions, 79 mock-DOM assertions and 10 mock service-worker assertions (5,358 total) passed against the standalone code, plus syntax validation. The coding environment uses JSON cloning for JSON-only game states. The full modular v0.3 archive is not yet migrated. Actual browser, microphone and live deployment testing remain outstanding. A mock DOM is not a real browser.
+5,413 logic assertions, 82 mock-DOM assertions and 10 mock service-worker assertions (5,505 total) passed against the standalone code, plus syntax validation. The coding environment uses JSON cloning for JSON-only game states. The full modular v0.3 archive is not yet migrated. Actual browser, microphone and live deployment testing remain outstanding. A mock DOM is not a real browser.
 
 ## Deployment / cost boundary
 v0.3 was uploaded to Cloudflare Workers and its public URL enabled. This branch is not merged or deployed. No paid APIs, subscriptions, or cloud inference bindings are connected. Hidden case data is included in the standalone client, so it is hidden during normal play, not secured against source inspection. Future AI and account sync require verified free-tier eligibility and enforced cost limits with deterministic fallback. No secrets in this public repository.
