@@ -5,7 +5,7 @@ Independent fictional negotiation training game inspired by tactical empathy and
 ## Run locally
 Open index.html in a modern browser or use a static server. No dependencies, API keys, subscriptions or external inference calls. Progress is saved in the current browser.
 
-## v0.31 — feature branch
+## v0.34 — feature branch
 - 82 authored buyer missions, five personalities, 12 technique drills, replay, career progression and custom rehearsals.
 - Adaptive recommendations, structured preparation worksheet and bargaining trainer.
 - Optional browser read-aloud and microphone dictation with manual review before sending; keyboard dictation fallback. Browser providers may process speech externally. Use voice while stationary; avoid confidential material.
@@ -56,8 +56,14 @@ Run `node scripts/build-pwa.mjs` with Node 20+ and serve or publish only the res
 - Resumable 16-question skill mastery assessment across empathy, discovery, bargaining discipline and verification, with answer explanations after completion and the last 20 completed benchmarks saved locally. Fixed original question set, not a validated assessment or adaptive unseen retest.
 - GitHub Actions release validation on pushes and pull requests, running the Node release script and a headless Chrome smoke check for rendered home-screen elements. Read-only repository permissions, no paid inference, no deploy step. Workflow is committed; successful execution has not yet been confirmed.
 
+## Career, finance office and adaptive curriculum (v0.32–v0.34)
+- Three additional fictional salary and total-compensation roleplays: internal promotion, external offer and retention. Free-text rule-based discovery, separate base/guaranteed first-year bonus/leave/remote days, fixed package authority, written verification, local resume and best scores. These are specialized exercises beyond the original 100-case library; not real market salary data.
+- Three free-text fictional finance-manager exercises: monthly-payment, optional-product and rate-markup tactics. Fixed vehicle purchase price, no optional products in revised offers, maximum loan term, independent preapproval comparison and written-verification acceptance guard. Fixed-rate amortizing loans, no trade in this exercise; independent financing is a valid exit. Active state and scores isolated by purchase project.
+- Personalized practice queue combines the last mastery benchmark with at least three recent scored standard buyer missions where available, prioritizes a focus domain, rotates two technique drills and assigns a mission. Fresh correct drill answers and completed missions count toward progress, plus baseline assessment if needed. Heuristic signals, not a validated mastery diagnosis; no generative AI or external inference.
+- v0.31 GitHub Actions real Node release/build and headless Chrome smoke check succeeded (run 48630339553). v0.34 checks below were executed in the coding environment; new CI result pending verification.
+
 ## Testing
-Run `node scripts/check-release.mjs` to run all test scripts and build/check the static PWA package. The combined release command is committed but has not been executed in a real Node checkout in this session.
+Run `node scripts/check-release.mjs` to run all test scripts and build/check the static PWA package. The combined release command and Chrome smoke check passed in GitHub Actions for v0.31; latest v0.34 CI result not yet verified.
 With Node 20+ and no dependencies:
 - `node test/standalone.mjs` — 723 logic assertions.
 - `node test/advanced.mjs` — 281 logic assertions.
@@ -77,9 +83,12 @@ With Node 20+ and no dependencies:
 - `node test/grounded-dialogue.mjs` — 10 logic assertions.
 - `node test/pwa-cache.mjs` — 10 mock service-worker assertions.
 - `node test/mastery.mjs` — 9 logic assertions.
-- `node test/ui-mock.mjs` — 58 simulated DOM assertions.
+- `node test/salary-lab.mjs` — 30 logic assertions.
+- `node test/finance-role.mjs` — 36 logic assertions.
+- `node test/curriculum.mjs` — 9 logic assertions.
+- `node test/ui-mock.mjs` — 66 simulated DOM assertions.
 
-4,916 logic assertions, 58 mock-DOM assertions and 10 mock service-worker assertions (4,984 total) passed against the standalone code, plus syntax validation. The coding environment uses JSON cloning for JSON-only game states. The full modular v0.3 archive is not yet migrated. Actual browser, microphone and live deployment testing remain outstanding. A mock DOM is not a real browser.
+4,991 logic assertions, 66 mock-DOM assertions and 10 mock service-worker assertions (5,067 total) passed against the standalone code, plus syntax validation. The coding environment uses JSON cloning for JSON-only game states. The full modular v0.3 archive is not yet migrated. Actual browser, microphone and live deployment testing remain outstanding. A mock DOM is not a real browser.
 
 ## Deployment / cost boundary
 v0.3 was uploaded to Cloudflare Workers and its public URL enabled. This branch is not merged or deployed. No paid APIs, subscriptions, or cloud inference bindings are connected. Hidden case data is included in the standalone client, so it is hidden during normal play, not secured against source inspection. Future AI and account sync require verified free-tier eligibility and enforced cost limits with deterministic fallback. No secrets in this public repository.
