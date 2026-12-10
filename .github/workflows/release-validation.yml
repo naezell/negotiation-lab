@@ -21,3 +21,19 @@ jobs:
         with:
           node-version: '22'
       - run: node scripts/check-release.mjs
+      - name: Browser smoke check
+        shell: bash
+        run: |
+          set -eu
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory dist > /tmp/negotiation-http.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..20}; do
+            if curl --fail --silent http://127.0.0.1:8765/ > /dev/null; then break; fi
+            sleep 1
+          done
+          google-chrome --headless --no-sandbox --disable-dev-shm-usage --dump-dom --virtual-time-budget=5000 http://127.0.0.1:8765/ > /tmp/negotiation-dom.html
+          grep -F 'Choose your workspace' /tmp/negotiation-dom.html
+          grep -F 'Skill mastery assessment' /tmp/negotiation-dom.html
+          grep -F 'Install on your phone' /tmp/negotiation-dom.html
+          curl --fail --silent http://127.0.0.1:8765/manifest.webmanifest > /dev/null
