@@ -2,7 +2,7 @@
 .filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin-bottom:14px}.filters input,select{display:block;width:100%;margin-top:6px;padding:10px;background:#0e1821;color:var(--ink);border:1px solid var(--line);border-radius:8px;font:inherit;min-height:44px}.drill-options{display:grid;gap:8px}.drill-options button{text-align:left}.case small{display:inline-block;margin-left:4px}.dossier textarea{font-size:13px}@media(max-width:720px){.filters{grid-template-columns:1fr 1fr}.filters label:first-child{grid-column:1/-1}}
 .workspace-hidden{display:none!important}
 body{padding-top:env(safe-area-inset-top,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-</style></head><body><header><div class="brand">NEGOTIATION <span>LAB</span> / FIELD AGENCY</div><div class="actions"><span id="mode" class="tag">Campaign</span><button id="home" hidden>Case files</button></div></header><main id="main"></main><footer class="foot">Prototype v0.31 · Local, rule-based counterpart and coaching · Original fictional scenarios · Independent project inspired by negotiation principles; not affiliated with Chris Voss or Black Swan Group.</footer><script type="module">// All scenarios are fictional. Numbers are authored game parameters, not market estimates.
+</style></head><body><header><div class="brand">NEGOTIATION <span>LAB</span> / FIELD AGENCY</div><div class="actions"><span id="mode" class="tag">Campaign</span><button id="home" hidden>Case files</button></div></header><main id="main"></main><footer class="foot">Prototype v0.32 · Local, rule-based counterpart and coaching · Original fictional scenarios · Independent project inspired by negotiation principles; not affiliated with Chris Voss or Black Swan Group.</footer><script type="module">// All scenarios are fictional. Numbers are authored game parameters, not market estimates.
 const rows = [
 ['salary','The Compensation Ceiling','Career','Advanced','Jordan Ellis','Staffing agency director','Negotiate the annual cost of a specialist staffing placement while preserving the role and candidate compensation.',145000,120000,135000,140000,135000,'annual package','later start and defined performance review','start|review|date','A competing staffing agency offers a viable alternative.', [['Budget timing','budget|cycle|quarter','The budget resets next month.',5000],['Internal equity','equity|band|grade','The role was approved in a different salary band.',3000],['Start flexibility','start|review|date','A delayed start lets me move funds across quarters.',0],['Black swan','priority|success|vacancy|what happens','The project sponsor has authorized a special exception to fill the vacancy.',7000]]],
 ['lease','The Empty Office','Corporate','Intermediate','Sam Patel','Commercial leasing broker','Negotiate a three-year office lease with suitable exit provisions.',96000,72000,85000,92000,85000,'annual rent','three-year lease with agreed exit clause','term|years|lease|exit','A smaller office is available nearby.',[['Vacancy','vacancy|empty|occupancy','The suite has been vacant for eight months.',5000],['Fit-out','fit.out|improvement|build','The prior tenant left usable furniture and fixtures.',3000],['Term','term|years|lease','The owner values a stable three-year tenant.',0],['Black swan','lender|pressure|deadline|what happens','The owner needs a signed lease before a refinancing review.',6000]]],
@@ -3705,7 +3705,7 @@ function mountSafetyResearch(){
 const renderSafetyBase=render;render=function(){renderSafetyBase();mountSafetyResearch()};
 function homeGroup(summary,id){
  if(id==="car-projects-panel"||/^(Car Buying Lab|Vehicle research|Dealership Arena|Dealership Visit)/.test(summary||""))return "car";
- if(/^(Conflict Lab|Reverse-role Lab|Multi-party Lab|Tournament|Email Lab|Rival Network|Executive Campaign)/.test(summary||""))return "advanced";
+ if(/^(Conflict Lab|Reverse-role Lab|Multi-party Lab|Tournament|Email Lab|Rival Network|Executive Campaign|Career Lab)/.test(summary||""))return "advanced";
  return "training";
 }
 function carPanelOrder(summary,id){
@@ -3762,6 +3762,60 @@ function mountMastery(){
  const status=el("p");status.setAttribute("role","status");panel.append(btn("Start assessment",()=>{if(saved.masteryActive&&!confirm("Replace unfinished assessment?"))return;run=masteryStart();saved.masteryActive=run;persist();paint();}),btn("Resume assessment",()=>{if(saved.masteryActive?.revision!==1||saved.masteryActive.status!=="active"){status.textContent="No unfinished assessment.";return;}run=saved.masteryActive;status.textContent="";paint();}),status);const prev=saved.masteryResults?.at(-1);if(prev)panel.append(el("p",`Last completed benchmark: ${prev.score}%`));panel.append(out);root.querySelector(".hero")?.after(panel);
 }
 const renderMasteryBase=render;render=function(){renderMasteryBase();mountMastery()};
+const careerScenarios=[{"id":"promotion","title":"Internal promotion","role":"Hiring director","opening":{"base":145000,"bonus":10000,"leave":20,"remote":1},"target":165000,"minimum":150000,"cap":166000,"bonusCap":16000,"leaveCap":25,"remoteCap":2,"budget":176000,"brief":"Negotiate a promotion after taking on broader responsibilities. Compensation figures are fictional.","facts":[["budget","band|budget|salary","The approved salary band has some flexibility."],["impact","impact|results|performance","Documented business impact supports an exception review."],["flex","remote|flexib|leave","The team can support additional leave or hybrid days within policy."]]},{"id":"external","title":"External job offer","role":"Recruiter","opening":{"base":180000,"bonus":12000,"leave":20,"remote":2},"target":205000,"minimum":190000,"cap":210000,"bonusCap":25000,"leaveCap":25,"remoteCap":3,"budget":228000,"brief":"A new employer has made an offer. Negotiate a complete package without bluffing about competing offers.","facts":[["budget","band|budget|salary","The role was approved at a higher band than the initial offer."],["impact","impact|experience|results","Your experience would shorten the team's onboarding period."],["flex","remote|flexib|leave","There is flexibility in hybrid days and leave under policy."]]},{"id":"retention","title":"Retention conversation","role":"Department leader","opening":{"base":155000,"bonus":8000,"leave":20,"remote":1},"target":175000,"minimum":160000,"cap":178000,"bonusCap":18000,"leaveCap":25,"remoteCap":3,"budget":188000,"brief":"Discuss retention and role expectations based on real achievements. A respectful no-agreement remains an option.","facts":[["budget","band|budget|salary","A limited retention adjustment is available."],["impact","impact|results|transition","Continuity on a critical initiative matters to leadership."],["flex","remote|flexib|leave","The manager can approve some schedule flexibility."]]}];
+function salaryStart(c){
+ return {id:c.id,turn:0,trust:30,found:[],skills:{},seen:[],offer:{...c.opening},written:false,verified:false,status:"active",deal:null,history:[{role:"opponent",text:"Here is our initial compensation package. What would you like to discuss?"}]};
+}
+function salaryPackage(c,s,p){
+ const base=carNumber(p.base,"base salary",{min:c.opening.base,max:1000000,integer:true}),bonus=carNumber(p.bonus,"guaranteed first-year bonus",{max:1000000,integer:true}),leave=carNumber(p.leave,"annual leave days",{max:365,integer:true}),remote=carNumber(p.remote,"remote days per week",{max:5,integer:true});
+ const salaryCap=s.found.includes("budget")?c.cap:c.opening.base+Math.floor((c.cap-c.opening.base)*.35);
+ const bonusCap=s.found.includes("impact")?c.bonusCap:c.opening.bonus;
+ const leaveCap=s.found.includes("flex")?c.leaveCap:c.opening.leave,remoteCap=s.found.includes("flex")?c.remoteCap:c.opening.remote;
+ return {package:{base,bonus,leave,remote},approved:base<=salaryCap&&bonus<=bonusCap&&leave<=leaveCap&&remote<=remoteCap&&base+bonus<=c.budget};
+}
+function salaryStep(c,run,action){
+ if(run.id!==c.id||run.status!=="active")throw Error("Negotiation is not active.");
+ const s=structuredClone(run);let player,reply;
+ if(action.type==="message"){
+  player=String(action.text||"").trim().slice(0,1200);if(!player)throw Error("Enter a response.");
+  const tags=classify(player,s.history.at(-1).text),key=player.toLowerCase().replace(/\s+/g," "),fresh=!s.seen.includes(key);s.seen.push(key);
+  for(const tag of tags){const n=s.skills[tag]||0;s.skills[tag]=n+1;if(tag==="hostile")s.trust=clamp(s.trust-15,0,100);else if(fresh&&n<3)s.trust=clamp(s.trust+(n?4:12),0,100);}
+  const fact=c.facts.find(([id,pattern])=>!s.found.includes(id)&&fresh&&s.trust>=42&&new RegExp(pattern,"i").test(player)&&!tags.includes("hostile"));
+  if(fact){s.found.push(fact[0]);reply=fact[2];}
+  else if(tags.includes("hostile"))reply="We should keep this discussion professional.";
+  else if(/written|approval|confirm|document/i.test(player))reply="Any package needs a written approval and confirmation of its terms.";
+  else if(/base|bonus|salary|compensation/i.test(player))reply="Propose a specific base and guaranteed bonus package, and we can review it.";
+  else reply="Which concrete contribution or working condition would you like us to consider?";
+ }else if(action.type==="propose"){
+  const p=salaryPackage(c,s,action.package);player=`Propose ${money(p.package.base)} base, ${money(p.package.bonus)} guaranteed first-year bonus, ${p.package.leave} leave days and ${p.package.remote} remote days/week.`;
+  if(p.approved){s.offer=p.package;s.written=false;s.verified=false;reply="This fictional package is within our modeled approval authority. Request written terms before accepting.";}
+  else reply="That package exceeds at least one current approval constraint. Explore the underlying requirements or revise your proposal.";
+ }else if(action.type==="written"){player="Request written compensation, leave and remote-work terms.";s.written=true;s.verified=false;reply="The current fictional package is documented. Verify authority, effective date, bonus eligibility and working terms separately.";}
+ else if(action.type==="verify"){if(!s.written)throw Error("Request written terms first.");player="Verify authority, effective date and complete package.";s.verified=true;reply="In this exercise, the written package is verified.";}
+ else if(action.type==="accept"){if(!s.written||!s.verified||s.offer.base<c.minimum)throw Error("A verified package meeting your minimum base salary is required.");player="Accept verified compensation package.";s.status="agreement";s.deal={...s.offer};reply="Agreed in this fictional exercise.";}
+ else if(action.type==="walk"){player="Decline the current package respectfully.";s.status="walk";reply="Thank you for discussing the options.";}
+ else throw Error("Unknown action.");
+ s.turn++;s.history.push({role:"player",text:player},{role:"opponent",text:reply});if(s.status==="active"&&s.turn>=24)s.status="timeout";return s;
+}
+function salaryReport(c,r){
+ const progress=r.deal?clamp((r.deal.base-c.minimum)/Math.max(1,c.target-c.minimum),0,1):0;
+ return {score:Math.round((r.deal?40+35*progress:r.status==="walk"?30:10)+15*r.found.length/3+10*Number(r.verified)),increase:r.deal?r.deal.base-c.opening.base:null,firstYear:r.deal?r.deal.base+r.deal.bonus:null};
+}
+function mountSalaryLab(){
+ if(state)return;const root=$("main"),el=(t,x,cls)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;if(cls)e.className=cls;return e},btn=(t,f)=>{const e=el("button",t);e.type="button";e.onclick=f;return e};
+ const panel=el("details",undefined,"panel"),out=el("div"),status=el("p");status.setAttribute("role","status");panel.append(el("summary","Career Lab — salary and total compensation"),el("p","Three fictional career negotiations. Negotiate recurring base salary, guaranteed first-year bonus, leave and remote days separately. No current salary-market estimates; confirm real compensation, eligibility and policies independently."));
+ const pick=el("select");for(const c of careerScenarios){const o=el("option",c.title);o.value=c.id;pick.append(o);}panel.append(pick);let c=null,run=null;
+ const save=()=>{saved.salaryActive=run.status==="active"?run:null;if(run.status!=="active"){const r=salaryReport(c,run);saved.salaryBest={...(saved.salaryBest||{}),[c.id]:Math.max(saved.salaryBest?.[c.id]||0,r.score)};}persist();};
+ const paint=()=>{out.replaceChildren();if(!run)return;out.append(el("h3",c.title),el("p",c.brief),el("p",`Target base ${money(c.target)} · Minimum base ${money(c.minimum)} · Turn ${run.turn}/24`),el("p",`Current: ${money(run.offer.base)} base + ${money(run.offer.bonus)} first-year guaranteed bonus · ${run.offer.leave} leave days · ${run.offer.remote} remote days/week`));const thread=el("div",undefined,"transcript");for(const m of run.history){const b=el("div",undefined,"bubble "+m.role);b.append(el("small",m.role==="player"?"YOU":c.role),el("p",m.text));thread.append(b);}out.append(thread);if(run.status!=="active"){const r=salaryReport(c,run);out.append(el("h3",`${run.status} · ${r.score}/100`));if(r.increase!==null)out.append(el("p",`Recurring base increase ${money(r.increase)} · First-year guaranteed cash ${money(r.firstYear)}`));for(const [id,,fact] of c.facts)out.append(el("p",`${run.found.includes(id)?"Discovered":"Missed"} — ${fact}`));return;}
+ const act=a=>{try{run=salaryStep(c,run,a);save();status.textContent="";paint()}catch(e){status.textContent=e.message;}};
+ const say=el("textarea");say.rows=3;say.setAttribute("aria-label","Salary response");out.append(say,btn("Send career response",()=>act({type:"message",text:say.value})));
+ const fields={};for(const [key,label] of [["base","Proposed base salary"],["bonus","Guaranteed first-year bonus"],["leave","Annual leave days"],["remote","Remote days per week"]]){const w=el("label",label),i=el("input");i.type="number";i.step="1";i.value=String(run.offer[key]);w.append(i);out.append(w);fields[key]=i;}
+ const accept=btn("Accept written package",()=>act({type:"accept"}));accept.disabled=!run.written||!run.verified||run.offer.base<c.minimum;
+ out.append(btn("Propose compensation package",()=>act({type:"propose",package:Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v.value]))})),btn("Request written terms",()=>act({type:"written"})),btn("Verify package",()=>act({type:"verify"})),accept,btn("Decline offer",()=>act({type:"walk"})));
+ };
+ panel.append(btn("Start career negotiation",()=>{if(saved.salaryActive&&!confirm("Replace unfinished career negotiation?"))return;c=careerScenarios.find(x=>x.id===pick.value);run=salaryStart(c);save();paint();}),btn("Resume career negotiation",()=>{const r=saved.salaryActive;c=careerScenarios.find(x=>x.id===r?.id);if(!c||r.status!=="active"){status.textContent="No unfinished career negotiation.";return;}run=r;pick.value=c.id;paint();}),status,out);root.querySelector(".hero")?.after(panel);
+}
+const renderSalaryBase=render;render=function(){renderSalaryBase();mountSalaryLab()};
 const renderOrganizedBase=render;render=function(){renderOrganizedBase();organizeHome()};
 function mountInstallGuide(){
  if(state)return;const root=$("main"),hero=root.querySelector(".hero");if(!hero)return;
