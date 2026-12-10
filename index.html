@@ -2,7 +2,7 @@
 .filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin-bottom:14px}.filters input,select{display:block;width:100%;margin-top:6px;padding:10px;background:#0e1821;color:var(--ink);border:1px solid var(--line);border-radius:8px;font:inherit;min-height:44px}.drill-options{display:grid;gap:8px}.drill-options button{text-align:left}.case small{display:inline-block;margin-left:4px}.dossier textarea{font-size:13px}@media(max-width:720px){.filters{grid-template-columns:1fr 1fr}.filters label:first-child{grid-column:1/-1}}
 .workspace-hidden{display:none!important}
 body{padding-top:env(safe-area-inset-top,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-</style></head><body><header><div class="brand">NEGOTIATION <span>LAB</span> / FIELD AGENCY</div><div class="actions"><span id="mode" class="tag">Campaign</span><button id="home" hidden>Case files</button></div></header><main id="main"></main><footer class="foot">Prototype v0.43 · Local, rule-based counterpart and coaching · Original fictional scenarios · Independent project inspired by negotiation principles; not affiliated with Chris Voss or Black Swan Group.</footer><script type="module">// All scenarios are fictional. Numbers are authored game parameters, not market estimates.
+</style></head><body><header><div class="brand">NEGOTIATION <span>LAB</span> / FIELD AGENCY</div><div class="actions"><span id="mode" class="tag">Campaign</span><button id="home" hidden>Case files</button></div></header><main id="main"></main><footer class="foot">Prototype v0.44 · Local, rule-based counterpart and coaching · Original fictional scenarios · Independent project inspired by negotiation principles; not affiliated with Chris Voss or Black Swan Group.</footer><script type="module">// All scenarios are fictional. Numbers are authored game parameters, not market estimates.
 const rows = [
 ['salary','The Compensation Ceiling','Career','Advanced','Jordan Ellis','Staffing agency director','Negotiate the annual cost of a specialist staffing placement while preserving the role and candidate compensation.',145000,120000,135000,140000,135000,'annual package','later start and defined performance review','start|review|date','A competing staffing agency offers a viable alternative.', [['Budget timing','budget|cycle|quarter','The budget resets next month.',5000],['Internal equity','equity|band|grade','The role was approved in a different salary band.',3000],['Start flexibility','start|review|date','A delayed start lets me move funds across quarters.',0],['Black swan','priority|success|vacancy|what happens','The project sponsor has authorized a special exception to fill the vacancy.',7000]]],
 ['lease','The Empty Office','Corporate','Intermediate','Sam Patel','Commercial leasing broker','Negotiate a three-year office lease with suitable exit provisions.',96000,72000,85000,92000,85000,'annual rent','three-year lease with agreed exit clause','term|years|lease|exit','A smaller office is available nearby.',[['Vacancy','vacancy|empty|occupancy','The suite has been vacant for eight months.',5000],['Fit-out','fit.out|improvement|build','The prior tenant left usable furniture and fixtures.',3000],['Term','term|years|lease','The owner values a stable three-year tenant.',0],['Black swan','lender|pressure|deadline|what happens','The owner needs a signed lease before a refinancing review.',6000]]],
@@ -4107,6 +4107,37 @@ function mountStyleTrainer(){
  for(const x of styleExercises){const o=el("option",x.title);o.value=x.id;pick.append(o);}panel.append(pick,btn("Practice counterpart adaptation",()=>{const item=styleExercises.find(x=>x.id===pick.value);out.replaceChildren(el("h3",item.title),el("p",item.statement),el("p","Which preference is supported by the statement?"));const answers=el("div");out.append(answers);for(const [key,label] of Object.entries(styleLabels)){answers.append(btn(label,()=>{answers.replaceChildren(el("p","Your interpretation: "+label),el("p","Choose a response."));const options=["Push your original offer without addressing the stated issue.",item.response,"Assume their motives and demand an immediate decision."];for(const [i,t] of options.entries())answers.append(btn(t,()=>{const r=styleGrade(item,key,i);answers.replaceChildren(el("h3",r.score+"/100"),el("p","Preferred interpretation: "+r.style),el("p",r.why),el("p","Response to practice: "+r.response));saved.styleBest={...(saved.styleBest||{}),[item.id]:Math.max(saved.styleBest?.[item.id]||0,r.score)};persist();}));}));}}),out);root.querySelector(".hero")?.after(panel);
 }
 const renderStyleBase=render;render=function(){renderStyleBase();mountStyleTrainer()};
+function archiveRecord(c,s,date,id){
+ if(!c||!s||s.status==="active")throw Error("Complete a negotiation before archiving.");
+ const r=transcriptReview(c,s),d=debrief(c,s);
+ return {id:id||"archive-"+Date.now()+"-"+Math.random().toString(36).slice(2,9),date,title:String(c.title).slice(0,100),caseId:c.id,custom:c.category==="Rehearsal",profile:profileFor(s.personality).label,status:s.status,score:d.score,price:s.deal?.price??null,rows:r.rows,findings:r.findings,focus:r.focus};
+}
+function archiveInsert(records,record){
+ if(records.some(x=>x.id===record.id))throw Error("This review has already been archived.");
+ if(records.length>=30)throw Error("Archive holds 30 reviews. Export or delete an older review before adding another.");
+ return [record,...records];
+}
+function archiveText(r){
+ return [r.title+" — "+r.date,`${r.profile} · ${r.status} · score ${r.score}/100`,r.price===null?"No recorded agreement":"Agreed amount "+money(r.price),...r.rows.map(t=>`Turn ${t.turn} [${t.action}]\nYou: ${t.player}\nCounterpart: ${t.reply}\nTechniques: ${t.tags.join(", ")||"None recognized"}\nFeedback: ${t.feedback}`),...r.findings.map(x=>`Turn ${x.turn}: ${x.kind}\n${x.feedback}\nAlternative: ${x.alternative}`),"Practice focus: "+r.focus,"Fictional simulation; rule-based coaching."].join("\n\n");
+}
+function localNotebookRead(key){
+ const raw=localStorage.getItem(key);if(raw===null)return [];
+ const list=JSON.parse(raw);if(!Array.isArray(list))throw Error("Saved notebook format is invalid. Existing data has not been overwritten.");return list;
+}
+function localNotebookWrite(key,list){
+ localStorage.setItem(key,JSON.stringify(list));
+}
+const ARCHIVE_KEY="negotiator-transcript-archive-v1";
+function mountArchive(){
+ const root=$("main"),el=(t,x,cls)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;if(cls)e.className=cls;return e},btn=(t,f)=>{const e=el("button",t);e.type="button";e.onclick=f;return e};
+ if(state&&state.status==="active")return;
+ const panel=el("details",undefined,"panel"),status=el("p"),out=el("div");status.setAttribute("role","status");panel.append(el("summary","Transcript archive"),el("p","Save selected completed buyer negotiations for later review. Up to 30 entries, stored unencrypted in this browser. Do not archive confidential or personal details. Nothing is uploaded. Copy or export important reviews before clearing browser data."));
+ let current=null;
+ const paint=()=>{out.replaceChildren();try{const records=localNotebookRead(ARCHIVE_KEY);out.append(el("p",`${records.length}/30 saved reviews`));for(const r of records){const row=el("section",undefined,"panel");row.append(el("h3",r.title),el("p",`${r.date.slice(0,10)} · ${r.profile} · ${r.status} · ${r.score}/100`),btn("Open "+r.title,()=>{const a=el("textarea");a.rows=14;a.readOnly=true;a.value=archiveText(r);a.setAttribute("aria-label","Archived transcript");row.append(a);}),btn("Copy review",async()=>{try{await navigator.clipboard.writeText(archiveText(r));status.textContent="Review copied.";}catch{status.textContent="Open the review and copy its text manually.";}}),btn("Delete review",()=>{if(!confirm("Delete this saved review?"))return;try{localNotebookWrite(ARCHIVE_KEY,localNotebookRead(ARCHIVE_KEY).filter(x=>x.id!==r.id));paint();status.textContent="Review deleted.";}catch(e){status.textContent=e.message;}}));out.append(row);}}catch(e){status.textContent=e.message;}};
+ if(state&&c){current=archiveRecord(c,state,new Date().toISOString());panel.append(btn("Save this completed review",()=>{try{if(!confirm("Save this transcript on this device? Ensure it contains no confidential information."))return;localNotebookWrite(ARCHIVE_KEY,archiveInsert(localNotebookRead(ARCHIVE_KEY),current));status.textContent="Review saved on this device.";paint();}catch(e){status.textContent=e.message;}}));}
+ panel.append(status,out);paint();if(state)root.append(panel);else root.querySelector(".hero")?.after(panel);
+}
+const renderArchiveBase=render;render=function(){renderArchiveBase();mountArchive()};
 const renderOrganizedBase=render;render=function(){renderOrganizedBase();organizeHome()};
 function mountInstallGuide(){
  if(state)return;const root=$("main"),hero=root.querySelector(".hero");if(!hero)return;
