@@ -2,7 +2,7 @@
 .filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin-bottom:14px}.filters input,select{display:block;width:100%;margin-top:6px;padding:10px;background:#0e1821;color:var(--ink);border:1px solid var(--line);border-radius:8px;font:inherit;min-height:44px}.drill-options{display:grid;gap:8px}.drill-options button{text-align:left}.case small{display:inline-block;margin-left:4px}.dossier textarea{font-size:13px}@media(max-width:720px){.filters{grid-template-columns:1fr 1fr}.filters label:first-child{grid-column:1/-1}}
 .workspace-hidden{display:none!important}
 body{padding-top:env(safe-area-inset-top,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-</style></head><body><header><div class="brand">NEGOTIATION <span>LAB</span> / FIELD AGENCY</div><div class="actions"><span id="mode" class="tag">Campaign</span><button id="home" hidden>Case files</button></div></header><main id="main"></main><footer class="foot">Prototype v0.32 · Local, rule-based counterpart and coaching · Original fictional scenarios · Independent project inspired by negotiation principles; not affiliated with Chris Voss or Black Swan Group.</footer><script type="module">// All scenarios are fictional. Numbers are authored game parameters, not market estimates.
+</style></head><body><header><div class="brand">NEGOTIATION <span>LAB</span> / FIELD AGENCY</div><div class="actions"><span id="mode" class="tag">Campaign</span><button id="home" hidden>Case files</button></div></header><main id="main"></main><footer class="foot">Prototype v0.33 · Local, rule-based counterpart and coaching · Original fictional scenarios · Independent project inspired by negotiation principles; not affiliated with Chris Voss or Black Swan Group.</footer><script type="module">// All scenarios are fictional. Numbers are authored game parameters, not market estimates.
 const rows = [
 ['salary','The Compensation Ceiling','Career','Advanced','Jordan Ellis','Staffing agency director','Negotiate the annual cost of a specialist staffing placement while preserving the role and candidate compensation.',145000,120000,135000,140000,135000,'annual package','later start and defined performance review','start|review|date','A competing staffing agency offers a viable alternative.', [['Budget timing','budget|cycle|quarter','The budget resets next month.',5000],['Internal equity','equity|band|grade','The role was approved in a different salary band.',3000],['Start flexibility','start|review|date','A delayed start lets me move funds across quarters.',0],['Black swan','priority|success|vacancy|what happens','The project sponsor has authorized a special exception to fill the vacancy.',7000]]],
 ['lease','The Empty Office','Corporate','Intermediate','Sam Patel','Commercial leasing broker','Negotiate a three-year office lease with suitable exit provisions.',96000,72000,85000,92000,85000,'annual rent','three-year lease with agreed exit clause','term|years|lease|exit','A smaller office is available nearby.',[['Vacancy','vacancy|empty|occupancy','The suite has been vacant for eight months.',5000],['Fit-out','fit.out|improvement|build','The prior tenant left usable furniture and fixtures.',3000],['Term','term|years|lease','The owner values a stable three-year tenant.',0],['Black swan','lender|pressure|deadline|what happens','The owner needs a signed lease before a refinancing review.',6000]]],
@@ -3627,7 +3627,7 @@ function mountDealerTracker(){
  paint();root.querySelector(".hero")?.after(panel);
 }
 const renderTrackerBase=render;render=function(){renderTrackerBase();mountDealerTracker()};
-const projectKeys=["carLab","carOwnership","dealerContacts","carReadiness","carTactics","dealerArena","dealerArenaBest","carVisitActive","carVisitBest","carResearchNotes"];
+const projectKeys=["carLab","carOwnership","dealerContacts","carReadiness","carTactics","dealerArena","dealerArenaBest","carVisitActive","carVisitBest","carResearchNotes","financeRoleActive","financeRoleBest"];
 function projectSnapshot(data){
  return Object.fromEntries(projectKeys.filter(k=>Object.hasOwn(data,k)).map(k=>[k,structuredClone(data[k])]));
 }
@@ -3816,6 +3816,62 @@ function mountSalaryLab(){
  panel.append(btn("Start career negotiation",()=>{if(saved.salaryActive&&!confirm("Replace unfinished career negotiation?"))return;c=careerScenarios.find(x=>x.id===pick.value);run=salaryStart(c);save();paint();}),btn("Resume career negotiation",()=>{const r=saved.salaryActive;c=careerScenarios.find(x=>x.id===r?.id);if(!c||r.status!=="active"){status.textContent="No unfinished career negotiation.";return;}run=r;pick.value=c.id;paint();}),status,out);root.querySelector(".hero")?.after(panel);
 }
 const renderSalaryBase=render;render=function(){renderSalaryBase();mountSalaryLab()};
+const financeStyles=[{"id":"payment","title":"Monthly-payment specialist","apr":8.5,"floor":5.9,"term":84,"addon":2200,"pattern":"term|payment|interest|total cost","fact":"The longer term is being used to make the monthly payment appear smaller."},{"id":"products","title":"Protection package specialist","apr":7.9,"floor":5.5,"term":72,"addon":3500,"pattern":"optional|product|warranty|decline|add.on","fact":"The protection package is optional in this fictional offer."},{"id":"rate","title":"Rate markup specialist","apr":9.9,"floor":6.4,"term":72,"addon":1500,"pattern":"apr|rate|preapproval|pre.approv|lender","fact":"The fictional lender allows a lower APR than the initial dealer proposal."}];
+function financeRoleStart(spec,input){
+ const otd=carNumber(input.otd,"fixed purchase OTD",{min:1000,max:1000000}),down=carNumber(input.down,"cash down",{max:otd}),preApr=carNumber(input.preApr,"independent preapproval APR",{max:50}),maxTerm=carNumber(input.maxTerm,"maximum term",{min:12,max:84,integer:true});
+ const independent=carFinance({otd,down,trade:0,payoff:0,apr:preApr,months:maxTerm});if(!independent.principal)throw Error("This exercise requires an amount to finance.");
+ return {id:spec.id,otd,down,preApr,maxTerm,baseline:independent.totalLoan,offer:{apr:spec.apr,months:spec.term,addon:spec.addon},found:false,trust:30,seen:[],skills:{},written:false,verified:false,turn:0,status:"active",deal:null,history:[{role:"opponent",text:"Let's focus on making the monthly payment comfortable. I have a financing package for you."}]};
+}
+function financeRoleCost(r,offer=r.offer){
+ return carFinance({otd:r.otd+offer.addon,down:r.down,trade:0,payoff:0,apr:offer.apr,months:offer.months});
+}
+function financeRoleEligible(r){return r.written&&r.verified&&r.offer.addon===0&&r.offer.months<=r.maxTerm&&financeRoleCost(r).totalLoan<=r.baseline+.005;}
+function financeRoleStep(spec,run,a){
+ if(run.id!==spec.id||run.status!=="active")throw Error("Exercise is not active.");
+ const r=structuredClone(run);let player="",reply="";
+ if(a.type==="message"){
+ player=String(a.text||"").trim().slice(0,1200);if(!player)throw Error("Enter a response.");const tags=classify(player,r.history.at(-1).text),key=player.toLowerCase().replace(/\s+/g," "),fresh=!r.seen.includes(key);r.seen.push(key);
+ for(const tag of tags){const n=r.skills[tag]||0;r.skills[tag]=n+1;if(tag==="hostile")r.trust=clamp(r.trust-15,0,100);else if(fresh&&n<3)r.trust=clamp(r.trust+(n?4:12),0,100);}
+ if(tags.includes("hostile"))reply="Let's keep the conversation professional.";
+ else if(!r.found&&fresh&&r.trust>=42&&new RegExp(spec.pattern,"i").test(player)){r.found=true;reply=spec.fact+" You can propose a revised financing package.";}
+ else if(/optional|addon|add.on|warranty|product/i.test(player))reply="You can propose a package without optional products. We will keep the vehicle purchase total fixed.";
+ else if(/payment|term|apr|rate|interest|preapproval|pre.approv/i.test(player))reply="Compare the APR, term, amount financed and total loan payments on the same purchase price.";
+ else if(/written|contract|verify|document/i.test(player))reply="Request written financing terms and reconcile them before making a commitment.";
+ else reply="Which financing term or optional charge would you like to change?";
+ }else if(a.type==="propose"){
+ const apr=carNumber(a.apr,"proposed APR",{max:50}),months=carNumber(a.months,"proposed loan term",{min:12,max:r.maxTerm,integer:true});
+ const floor=r.found?spec.floor:spec.apr;
+ player=`Propose ${apr}% APR for ${months} months with no optional products.`;
+ if(apr<floor)reply="That APR is below the current fictional approval authority.";
+ else{r.offer={apr,months,addon:0};r.written=false;r.verified=false;reply="This revised fictional financing package is available. Request written terms.";}
+ }else if(a.type==="written"){player="Request itemized written financing terms.";r.written=true;r.verified=false;reply="Here are the fictional written terms. Compare the amount financed, APR, term, optional products and total loan payments.";}
+ else if(a.type==="verify"){if(!r.written)throw Error("Request written terms first.");player="Reconcile purchase and financing disclosures.";r.verified=true;reply="The fictional numbers reconcile. You must still compare them with your independent alternative.";}
+ else if(a.type==="accept"){if(!financeRoleEligible(r))throw Error("Require verified written terms, no unwanted products, an authorized term, and cost no greater than preapproval.");player="Accept verified dealer financing.";r.deal={...r.offer};r.status="agreement";reply="Agreed in this fictional exercise.";}
+ else if(a.type==="walk"){player="Decline dealer financing and retain independent preapproval.";r.status="walk";reply="You have preserved the independent alternative.";}
+ else throw Error("Unknown finance action.");
+ r.turn++;r.history.push({role:"player",text:player},{role:"opponent",text:reply});if(r.status==="active"&&r.turn>=20)r.status="timeout";return r;
+}
+function financeRoleReport(r){
+ const costs=financeRoleCost(r),savings=r.deal?r.baseline-costs.totalLoan:0;
+ return {score:(r.status==="agreement"?70:r.status==="walk"?65:15)+15*Number(r.found)+15*Number(r.verified),savings,baseline:r.baseline,total:costs.totalLoan};
+}
+function mountFinanceRole(){
+ if(state)return;const root=$("main"),el=(t,x,cls)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;if(cls)e.className=cls;return e},btn=(t,f)=>{const e=el("button",t);e.type="button";e.onclick=f;return e};
+ const panel=el("details",undefined,"panel"),out=el("div"),status=el("p");status.setAttribute("role","status");panel.append(el("summary","Car Buying Lab — free-text finance office"),el("p","Practice with three fictional finance managers. The purchase price stays fixed. Compare every proposed loan against your independent preapproval; declining dealer financing is a valid outcome. No actual credit offers or applications."));
+ const pick=el("select");for(const x of financeStyles){const o=el("option",x.title);o.value=x.id;pick.append(o);}panel.append(pick);
+ const input=saved.carLab?.finance||{},fields={};for(const [k,l,v] of [["otd","Fixed purchase OTD ($)",input.otd||saved.carLab?.input?.target||""],["down","Cash down ($)",input.down||"0"],["preApr","Independent preapproval APR (%)",input.apr||""],["maxTerm","Maximum loan term (months)",input.months||"60"]]){const w=el("label",l),i=el("input");i.type="number";i.step="any";i.value=v;w.append(i);panel.append(w);fields[k]=i;}
+ let spec=null,run=null;const save=()=>{saved.financeRoleActive=run.status==="active"?run:null;if(run.status!=="active")saved.financeRoleBest={...(saved.financeRoleBest||{}),[run.id]:Math.max(saved.financeRoleBest?.[run.id]||0,financeRoleReport(run).score)};persist();};
+ const paint=()=>{out.replaceChildren();if(!run)return;const cost=financeRoleCost(run);out.append(el("h3",spec.title),el("p",`Turn ${run.turn}/20 · Fixed purchase ${money(run.otd)} · Independent loan payments ${money(run.baseline)}`),el("p",`Dealer package: ${run.offer.apr}% APR · ${run.offer.months} months · ${money(run.offer.addon)} optional products · $${cost.monthly.toFixed(2)}/month · ${money(cost.totalLoan)} total loan payments`));
+ const thread=el("div",undefined,"transcript");for(const m of run.history){const b=el("div",undefined,"bubble "+m.role);b.append(el("small",m.role==="player"?"YOU":"FINANCE MANAGER"),el("p",m.text));thread.append(b);}out.append(thread);
+ if(run.status!=="active"){const r=financeRoleReport(run);out.append(el("h3",`${run.status} · ${r.score}/100`),el("p",run.deal?"Modeled loan-payment savings vs preapproval: "+money(r.savings):"No dealer financing accepted."),el("p",`${run.found?"Discovered":"Missed"} — ${spec.fact}`));return;}
+ const act=a=>{try{run=financeRoleStep(spec,run,a);save();status.textContent="";paint()}catch(e){status.textContent=e.message;}};
+ const say=el("textarea");say.rows=3;say.setAttribute("aria-label","Finance office response");const apr=el("input");apr.type="number";apr.step=".1";apr.value=String(run.preApr);apr.setAttribute("aria-label","Proposed APR");const term=el("input");term.type="number";term.step="1";term.value=String(run.maxTerm);term.setAttribute("aria-label","Proposed term");
+ const accept=btn("Accept verified financing",()=>act({type:"accept"}));accept.disabled=!financeRoleEligible(run);
+ out.append(say,btn("Send finance response",()=>act({type:"message",text:say.value})),el("p","Counter with no optional products:"),apr,term,btn("Propose loan terms",()=>act({type:"propose",apr:apr.value,months:term.value})),btn("Request written financing",()=>act({type:"written"})),btn("Verify financing disclosures",()=>act({type:"verify"})),accept,btn("Use independent financing",()=>act({type:"walk"})));
+ };
+ panel.append(btn("Start finance office rehearsal",()=>{try{if(saved.financeRoleActive&&!confirm("Replace unfinished finance rehearsal?"))return;spec=financeStyles.find(x=>x.id===pick.value);run=financeRoleStart(spec,Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v.value])));save();paint();status.textContent="";}catch(e){status.textContent=e.message;}}),btn("Resume finance office rehearsal",()=>{const r=saved.financeRoleActive;spec=financeStyles.find(x=>x.id===r?.id);if(!spec||r.status!=="active"){status.textContent="No unfinished finance rehearsal.";return;}run=r;pick.value=spec.id;paint();}),status,out);root.querySelector(".hero")?.after(panel);
+}
+const renderFinanceRoleBase=render;render=function(){renderFinanceRoleBase();mountFinanceRole()};
 const renderOrganizedBase=render;render=function(){renderOrganizedBase();organizeHome()};
 function mountInstallGuide(){
  if(state)return;const root=$("main"),hero=root.querySelector(".hero");if(!hero)return;
