@@ -5,7 +5,7 @@ Independent fictional negotiation training game inspired by tactical empathy and
 ## Run locally
 Open index.html in a modern browser or use a static server. No dependencies, API keys, subscriptions or external inference calls. Progress is saved in the current browser.
 
-## v0.14 — feature branch
+## v0.16 — feature branch
 - 50 authored buyer missions, five personalities, 12 technique drills, replay, career progression and custom rehearsals.
 - Adaptive recommendations, structured preparation worksheet and bargaining trainer.
 - Optional browser read-aloud and microphone dictation with manual review before sending; keyboard dictation fallback. Browser providers may process speech externally. Use voice while stationary; avoid confidential material.
@@ -21,15 +21,23 @@ Open index.html in a modern browser or use a static server. No dependencies, API
 - Three resumable executive campaigns, each with three existing cases and binding combined budget, reserve for future fallback costs, carry-forward savings and modeled implementation risk. Financial figures are game parameters, not forecasts.
 - Manual export/import of standard buyer scores and mastered drills, excluding transcripts and private preparation notes. Additional modes' scores and memories are local-only. Seller, committee, email and follow-through sessions are in-memory during play; tournaments, rivals and executive campaigns have resumable in-progress storage.
 
+## Car Buying Lab
+- Research a vehicle category or specific year, make, model and trim with vehicle-specific source links, optional direct NHTSA public-data requests, and a sourced vehicle shortlist.
+- Record itemized comparable dealer quotes, including actual entered taxes, fees, add-ons and eligible rebates. Quotes are tied to the selected configuration. Verification is performed by the user; the app does not scrape live listings or independently certify prices.
+- Set personal opening, target and maximum out-the-door prices; generate and copy a negotiation plan, identify the lowest entered comparable written quote, and calculate fixed-rate loan estimates with trade allowance and payoff separated.
+- Nine guided dealer tactics and full free-text fictional practice with recurring tactic-specific responses. Practice incentives and approval limits are invented, not predictions about dealers. All calculations and practice run without paid APIs. Direct government lookups have fallback source links; browser-network access has not yet been verified.
+- Research workspace, quotes and tactic progress are stored locally on this device; not included in standard progress export. No automatic dealership contact or purchase.
+
 ## Testing
 With Node 20+ and no dependencies:
 - `node test/standalone.mjs` — 531 logic assertions.
 - `node test/advanced.mjs` — 281 logic assertions.
 - `node test/follow-through.mjs` — 1,450 logic assertions.
 - `node test/campaigns.mjs` — 300 logic assertions.
-- `node test/ui-mock.mjs` — 22 simulated DOM assertions.
+- `node test/car-lab.mjs` — 126 logic assertions.
+- `node test/ui-mock.mjs` — 29 simulated DOM assertions.
 
-2,562 logic assertions and 22 mock-DOM assertions passed against the standalone code, plus syntax validation. The coding environment uses JSON cloning for JSON-only game states. The full modular v0.3 archive is not yet migrated. Actual browser, microphone and live deployment testing remain outstanding. A mock DOM is not a real browser.
+2,688 logic assertions and 29 mock-DOM assertions passed against the standalone code, plus syntax validation. The coding environment uses JSON cloning for JSON-only game states. The full modular v0.3 archive is not yet migrated. Actual browser, microphone and live deployment testing remain outstanding. A mock DOM is not a real browser.
 
 ## Deployment / cost boundary
 v0.3 was uploaded to Cloudflare Workers and its public URL enabled. This branch is not merged or deployed. No paid APIs, subscriptions, or cloud inference bindings are connected. Hidden case data is included in the standalone client, so it is hidden during normal play, not secured against source inspection. Future AI and account sync require verified free-tier eligibility and enforced cost limits with deterministic fallback. No secrets in this public repository.
