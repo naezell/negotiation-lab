@@ -5,7 +5,7 @@ Independent fictional negotiation training game inspired by tactical empathy and
 ## Run locally
 Open index.html in a modern browser or use a static server. No dependencies, API keys, subscriptions or external inference calls. Progress is saved in the current browser.
 
-## v0.22 — feature branch
+## v0.26 — feature branch
 - 50 authored buyer missions, five personalities, 12 technique drills, replay, career progression and custom rehearsals.
 - Adaptive recommendations, structured preparation worksheet and bargaining trainer.
 - Optional browser read-aloud and microphone dictation with manual review before sending; keyboard dictation fallback. Browser providers may process speech externally. Use voice while stationary; avoid confidential material.
@@ -40,7 +40,13 @@ Open index.html in a modern browser or use a static server. No dependencies, API
 - Compare alternative cash rebate and promotional APR offers on the same loan term, cash down and trade equity; assumes entered purchase price already reflects the correct tax treatment. Compare trade-in with independent sale using verified tax benefit and sale costs, including negative equity. Independent inspection budget tool includes documented repairs and uncertainty reserve; unresolved safety or inspection issues require pausing, not just a discount.
 - Three fictional five-stage guided dealership visits: new car, used car and cash purchase. Salesperson, sales manager, appraiser/manager, finance manager and closing desk. Prior unresolved conditions prevent a successful simulated purchase. Locally resumable with separate best scores. This is guided choice practice, not unrestricted multi-agent conversation.
 - Vehicle-specific dealer response tracker with status, contact/reference, notes, local follow-up dates and up to 30 status updates per dealership. Due dates are displayed, not sent as notifications. No dealer contact or email occurs automatically.
-- Ten-item self-attested purchase readiness checklist requires a recent comparable user-confirmed quote within the saved vehicle ceiling as well as completed checks. It does not certify safety, legality or affordability independently. Tracker and checklist data remain local; separate full purchase projects, automated inventory collection and quote screenshot/PDF ingestion remain outstanding.
+- Ten-item self-attested purchase readiness checklist requires a recent comparable user-confirmed quote within the saved vehicle ceiling as well as completed checks. It does not certify safety, legality or affordability independently. Tracker and checklist data remain local; automated inventory collection and direct quote screenshot/PDF ingestion remain outstanding.
+
+## Purchase projects, quote import and workspace organization (v0.23–v0.26)
+- Up to 12 separate local purchase projects; migration preserves existing car workspace in the first project. Research, written quotes, dealer history, car-specific practice scores, readiness and resumable arena/visit state are isolated. Standard campaign progress is shared; an unfinished car rehearsal must be finished or ended before switching. Inactive projects can be deleted after confirmation. No cloud backup or sync.
+- Review-first quote text extraction from pasted email, text-based PDF or iPhone Live Text output. Recognizes explicit labeled amounts only; missing and conflicting fields stay blank. Compares reported and calculated OTD, fills the existing form without saving, clears verification flags. No direct PDF/image upload, OCR or automatic quote certification.
+- Guided vehicle requirements research links with budget, location, radius and preferences; optional direct NHTSA complaints and recall lookup with component summaries. Complaint counts are not reliability rates or verified defects. Official VIN recall checks remain separate. Live endpoint requests have not been verified in a browser; no automated inventory aggregation.
+- Separate home workspaces for standard case files/academy, advanced practice and Car Buying Lab; car sections arranged in purchase workflow order. Navigation logic tested; actual browser layout remains outstanding.
 
 ## Testing
 With Node 20+ and no dependencies:
@@ -55,9 +61,13 @@ With Node 20+ and no dependencies:
 - `node test/car-finance-desk.mjs` — 15 logic assertions.
 - `node test/car-visit.mjs` — 735 logic assertions (729 decision paths plus six guards).
 - `node test/dealer-tracker.mjs` — 17 logic assertions.
-- `node test/ui-mock.mjs` — 45 simulated DOM assertions.
+- `node test/car-projects.mjs` — 11 logic assertions.
+- `node test/car-quote-import.mjs` — 12 logic assertions.
+- `node test/car-safety-research.mjs` — 9 logic assertions.
+- `node test/home-workspaces.mjs` — 16 logic assertions.
+- `node test/ui-mock.mjs` — 52 simulated DOM assertions.
 
-3,505 logic assertions and 45 mock-DOM assertions passed against the standalone code, plus syntax validation. The coding environment uses JSON cloning for JSON-only game states. The full modular v0.3 archive is not yet migrated. Actual browser, microphone and live deployment testing remain outstanding. A mock DOM is not a real browser.
+3,553 logic assertions and 52 mock-DOM assertions passed against the standalone code, plus syntax validation. The coding environment uses JSON cloning for JSON-only game states. The full modular v0.3 archive is not yet migrated. Actual browser, microphone and live deployment testing remain outstanding. A mock DOM is not a real browser.
 
 ## Deployment / cost boundary
 v0.3 was uploaded to Cloudflare Workers and its public URL enabled. This branch is not merged or deployed. No paid APIs, subscriptions, or cloud inference bindings are connected. Hidden case data is included in the standalone client, so it is hidden during normal play, not secured against source inspection. Future AI and account sync require verified free-tier eligibility and enforced cost limits with deterministic fallback. No secrets in this public repository.
