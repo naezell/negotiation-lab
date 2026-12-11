@@ -2,7 +2,7 @@
 .filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin-bottom:14px}.filters input,select{display:block;width:100%;margin-top:6px;padding:10px;background:#0e1821;color:var(--ink);border:1px solid var(--line);border-radius:8px;font:inherit;min-height:44px}.drill-options{display:grid;gap:8px}.drill-options button{text-align:left}.case small{display:inline-block;margin-left:4px}.dossier textarea{font-size:13px}@media(max-width:720px){.filters{grid-template-columns:1fr 1fr}.filters label:first-child{grid-column:1/-1}}
 .workspace-hidden{display:none!important}
 body{padding-top:env(safe-area-inset-top,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-</style></head><body><header><div class="brand">NEGOTIATION <span>LAB</span> / FIELD AGENCY</div><div class="actions"><span id="mode" class="tag">Campaign</span><button id="home" hidden>Case files</button></div></header><main id="main"></main><footer class="foot">Prototype v0.47 · Local, rule-based counterpart and coaching · Original fictional scenarios · Independent project inspired by negotiation principles; not affiliated with Chris Voss or Black Swan Group.</footer><script type="module">// All scenarios are fictional. Numbers are authored game parameters, not market estimates.
+</style></head><body><header><div class="brand">NEGOTIATION <span>LAB</span> / FIELD AGENCY</div><div class="actions"><span id="mode" class="tag">Campaign</span><button id="home" hidden>Case files</button></div></header><main id="main"></main><footer class="foot">Prototype v0.48 · Local, rule-based counterpart and coaching · Original fictional scenarios · Independent project inspired by negotiation principles; not affiliated with Chris Voss or Black Swan Group.</footer><script type="module">// All scenarios are fictional. Numbers are authored game parameters, not market estimates.
 const rows = [
 ['salary','The Compensation Ceiling','Career','Advanced','Jordan Ellis','Staffing agency director','Negotiate the annual cost of a specialist staffing placement while preserving the role and candidate compensation.',145000,120000,135000,140000,135000,'annual package','later start and defined performance review','start|review|date','A competing staffing agency offers a viable alternative.', [['Budget timing','budget|cycle|quarter','The budget resets next month.',5000],['Internal equity','equity|band|grade','The role was approved in a different salary band.',3000],['Start flexibility','start|review|date','A delayed start lets me move funds across quarters.',0],['Black swan','priority|success|vacancy|what happens','The project sponsor has authorized a special exception to fill the vacancy.',7000]]],
 ['lease','The Empty Office','Corporate','Intermediate','Sam Patel','Commercial leasing broker','Negotiate a three-year office lease with suitable exit provisions.',96000,72000,85000,92000,85000,'annual rent','three-year lease with agreed exit clause','term|years|lease|exit','A smaller office is available nearby.',[['Vacancy','vacancy|empty|occupancy','The suite has been vacant for eight months.',5000],['Fit-out','fit.out|improvement|build','The prior tenant left usable furniture and fixtures.',3000],['Term','term|years|lease','The owner values a stable three-year tenant.',0],['Black swan','lender|pressure|deadline|what happens','The owner needs a signed lease before a refinancing review.',6000]]],
@@ -4217,6 +4217,33 @@ function mountBranchReplay(){
  panel.append(pick,btn("Start alternative path",()=>{try{const i=Number(pick.value);if(!checkpoints[i])throw Error("Choose a checkpoint.");base=checkpoints[i];branch=forkPractice(spec,base,[]);status.textContent="Separate practice path started.";paint();}catch(e){status.textContent=e.message;}}),status,out);root.append(panel);
 }
 const renderBranchBase=render;render=function(){renderBranchBase();mountBranchReplay()};
+const archiveTopics={"Discovery before price":{"title":"Discovery before bargaining","drill":10,"exercise":"Before your first offer, identify a counterpart constraint and test it with a specific open question."},"Concession size":{"title":"Concession discipline","drill":9,"exercise":"Plan conditional concessions; examine what you obtain in exchange for each move."},"Authority":{"title":"Authority boundaries","drill":12,"exercise":"Define your ceiling and rehearse responding to an offer that exceeds it."},"Technique repetition":{"title":"Technique variety","drill":1,"exercise":"Alternate labels, open questions and summaries tied to what the counterpart actually said."},"Implementation":{"title":"Agreement verification","drill":8,"exercise":"Ask who approves the agreement and how its obligations will be documented and checked."},"Composure":{"title":"Pressure handling","drill":2,"exercise":"Practice a tentative label and a focused question rather than escalating a disagreement."}};
+function archivedCoaching(records){
+ const reviews=records.filter(x=>x&&Array.isArray(x.findings)&&Array.isArray(x.rows)).slice(0,10);
+ const counts=new Map();let observations=0,legacy=0;
+ for(const r of reviews){
+  observations+=r.rows.length;
+  legacy+=r.rows.filter(t=>t.action==="legacy").length;
+  for(const kind of new Set(r.findings.map(x=>x.kind))){
+   if(!Object.hasOwn(archiveTopics,kind))continue;
+   const entry=counts.get(kind)||{kind,count:0,example:null};
+   entry.count++;
+   if(!entry.example){const x=r.findings.find(t=>t.kind===kind);entry.example={title:r.title,turn:x.turn,alternative:x.alternative};}
+   counts.set(kind,entry);
+  }
+ }
+ const topics=[...counts.values()].sort((a,b)=>b.count-a.count||a.kind.localeCompare(b.kind)).map(x=>({...x,...archiveTopics[x.kind],recurring:x.count>=2}));
+ return {sample:reviews.length,observations,legacy,topics,focus:topics.find(x=>x.recurring)||null};
+}
+function mountArchivedCoach(){
+ if(state)return;const root=$("main"),el=(t,x,cls)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;if(cls)e.className=cls;return e};
+ const panel=el("details",undefined,"panel"),out=el("div");panel.append(el("summary","Personal coach — patterns in saved transcripts"),el("p","Analyze up to ten most recently saved reviews. A pattern is called recurring only when the same rule-based finding appears in at least two reviews. These selected reviews may not represent your overall ability."));
+ const paint=()=>{out.replaceChildren();try{const r=archivedCoaching(localNotebookRead(ARCHIVE_KEY));out.append(el("p",`${r.sample} saved reviews · ${r.observations} recorded turns · ${r.legacy} legacy turns`));if(!r.sample){out.append(el("p","Save completed buyer reviews in Transcript archive to begin."));return;}if(!r.focus)out.append(el("p","No recurring flagged pattern in the selected reviews. This does not establish mastery."));else out.append(el("h3","Suggested training focus: "+r.focus.title),el("p",r.focus.exercise));
+ for(const t of r.topics){const box=el("section",undefined,"panel");box.append(el("h3",t.title),el("p",`${t.count}/${r.sample} reviews flagged${t.recurring?" · recurring":" · single observation"}`),el("p",t.exercise),el("p",`Example: ${t.example.title}, turn ${t.example.turn}`),el("p",t.example.alternative));const drill=drills.find(d=>d.id===t.drill);if(drill){const b=el("button","Practice "+drill.skill);b.type="button";b.onclick=()=>{mode="academy";drillIndex=drills.findIndex(d=>d.id===t.drill);drillResult=null;saved.homeWorkspace="training";persist();render();$("next-drill")?.scrollIntoView({block:"center"});};box.append(b);}out.append(box);}
+ }catch(e){out.append(el("p",e.message));}};
+ const refresh=el("button","Refresh personal coaching");refresh.type="button";refresh.onclick=paint;panel.append(refresh,out);paint();root.querySelector(".hero")?.after(panel);
+}
+const renderArchivedCoachBase=render;render=function(){renderArchivedCoachBase();mountArchivedCoach()};
 const renderOrganizedBase=render;render=function(){renderOrganizedBase();organizeHome()};
 function mountInstallGuide(){
  if(state)return;const root=$("main"),hero=root.querySelector(".hero");if(!hero)return;
