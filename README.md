@@ -5,7 +5,7 @@ Independent fictional negotiation training game inspired by tactical empathy and
 ## Run locally
 Open index.html in a modern browser or use a static server. No dependencies, API keys, subscriptions or external inference calls. Progress is saved in the current browser.
 
-## v0.50 — feature branch
+## v0.51 — feature branch
 - 82 authored buyer missions, five personalities, 12 technique drills, replay, career progression and custom rehearsals.
 - Adaptive recommendations, structured preparation worksheet and bargaining trainer.
 - Optional browser read-aloud and microphone dictation with manual review before sending; keyboard dictation fallback. Browser providers may process speech externally. Use voice while stationary; avoid confidential material.
@@ -96,6 +96,13 @@ Run `node scripts/build-pwa.mjs` with Node 20+ and serve or publish only the res
 ## Free-text conflict conversations (v0.50)
 - Four original nonfinancial exercises: project handoffs, competing priorities, difficult feedback and family scheduling. Type your own questions, discover three authored constraints, negotiate one of two feasible plans, explicitly confirm responsibilities and timing, then agree or pause. Keyword-based deterministic responses, not AI; local resumable sessions and separate best scores, no paid API or network request. A heuristic score is not a validated interpersonal assessment. The four exercises supplement the original mission library.
 - v0.49 release checks and Chrome smoke workflow passed (runs 48690841760 and 48690833235). v0.50 adds a focused regression test to the existing release suite; its CI result is pending.
+
+
+## Field academy and family conversations (v0.51)
+- Two free-text multi-stakeholder cases with independent approval constraints and a verified final package. Eight free-text objection drills; optional adaptive routing reacts to explicit response cues without inferring real personality or using AI. Two three-move chess sequences compare decisions and forecasts against authored responses (paths reconverge). Private local negotiation journal with up to 100 editable entries and plaintext export.
+- Real negotiation research projects: up to 20 saved briefs, public search links, 25 source records per project, review flags, verified/user-reviewed claims separated from hypotheses, copyable brief and repeatable fictional financial buyer rehearsal across five styles. No automated internet research or extraction; source review is user-attested. Mock hidden incentives are fictional. Numeric rehearsal settings must be entered each launch. Journal and projects are not in the existing notebook backup.
+- Sixteen original family practice scenarios (eight teens, eight spouses): draft an opening response, inspect language cues, learn a possible underlying concern, choose a collaborative next step and save a reflection. No real family profiles, manipulation, outcome prediction, or relationship score. Family material informed by CDC teen independence (https://www.cdc.gov/parenting-teens/tips-encouraging-independence/), AAP teen communication (https://www.healthychildren.org/English/family-life/family-dynamics/communication-discipline/Pages/how-to-communicate-with-a-teenager.aspx), and Gottman conflict management (https://www.gottman.com/blog/manage-conflict-the-six-skills/). Business preparation follows interest/alternative/criteria distinctions in Harvard PON (https://www.pon.harvard.edu/daily/negotiation-skills-daily/negotiation-preparation-checklist/). Original exercises; no clinical claims. All practice and persistence are local and no paid inference is used.
+- v0.50 CI and Chrome smoke workflow passed (48705421527 and 48705410791). v0.51 regression checks added; CI pending. Family, objection and chess UI not independently device-tested.
 
 ## Testing
 Run `node scripts/check-release.mjs` to run all test scripts and build/check the static PWA package. The combined release command and Chrome smoke check passed in GitHub Actions for v0.31; v0.34 also passed; v0.37 also passed; v0.40 also passed; v0.43 also passed; v0.46 also passed; latest v0.49 CI result not yet verified.
