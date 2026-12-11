@@ -19,10 +19,20 @@ await check('real MP3 decoded online','(()=>{const a=document.querySelector("[ar
 for(let i=0;i<100;i++){if(await ev('!!navigator.serviceWorker?.controller'))break;await wait(100);}
 await check('service worker active','!!navigator.serviceWorker?.controller');
 await c('Network.enable');await c('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
+// A previous blob can still report its old duration until the asynchronous replacement begins.
+// Require a fresh source and loaded metadata, then repeat from a clean offline reload.
+const previousSource=await ev('document.querySelector("[aria-label=\\"Passive audio player\\"]").src');
 await click('Prepare from downloaded audio only');
-for(let i=0;i<150;i++){if(await ev('(()=>{const a=document.querySelector("[aria-label=\\"Passive audio player\\"]");return a?.duration>15&&!a.error})()'))break;await wait(100);}
-await check('cache-only audio decodes offline','(()=>{const a=document.querySelector("[aria-label=\\"Passive audio player\\"]");return a?.duration>15&&!a.error})()');
+const readyFor=old=>'(()=>{const a=document.querySelector("[aria-label=\\"Passive audio player\\"]");return !!a&&a.src.startsWith("blob:")&&a.src!=='+JSON.stringify(old)+'&&a.readyState>=1&&Number.isFinite(a.duration)&&a.duration>15&&!a.error})()';
+for(let i=0;i<150;i++){if(await ev(readyFor(previousSource)))break;await wait(100);}
+await check('fresh cache-only audio decodes offline',readyFor(previousSource));
 await c('Page.reload');for(let i=0;i<100;i++){if(await ev('!!document.querySelector(".today-training")'))break;await wait(100);}await check('offline app reload','!!document.querySelector(".today-training")');
+await click('Prepare commute audio');await ev('(()=>{document.querySelector("[aria-label=\\"Audio lesson\\"]").value="lesson-01";return true})()');await click('Select one lesson');await click('Prepare from downloaded audio only');
+for(let i=0;i<150;i++){if(await ev(readyFor("")))break;await wait(100);}
+await check('cached audio decodes after offline reload',readyFor(""));
+const play=await c('Runtime.evaluate',{expression:'document.querySelector("[aria-label=\\"Passive audio player\\"]").play().then(()=>true)',awaitPromise:true,returnByValue:true,userGesture:true});if(play.exceptionDetails||play.result.value!==true)throw Error('Offline audio playback did not start');
+for(let i=0;i<50;i++){if(await ev('document.querySelector("[aria-label=\\"Passive audio player\\"]").currentTime>0.2'))break;await wait(100);}
+await check('actual offline playback advances','document.querySelector("[aria-label=\\"Passive audio player\\"]").currentTime>0.2');await ev('document.querySelector("[aria-label=\\"Passive audio player\\"]").pause();true');
 await c('Network.emulateNetworkConditions',{offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1});
 
 await c('Emulation.setDeviceMetricsOverride',{width:1280,height:900,deviceScaleFactor:1,mobile:false});await check('desktop no overflow','document.documentElement.scrollWidth<=document.documentElement.clientWidth+2');if(errors.length)throw Error('Uncaught browser errors: '+errors.join('; '));console.log(n+' Chromium viewport and navigation checks passed.');
