@@ -5,7 +5,7 @@ Independent fictional negotiation training game inspired by tactical empathy and
 ## Run locally
 Open index.html in a modern browser or use a static server. No dependencies, API keys, subscriptions or external inference calls. Progress is saved in the current browser.
 
-## v0.46 — feature branch
+## v0.49 — feature branch
 - 82 authored buyer missions, five personalities, 12 technique drills, replay, career progression and custom rehearsals.
 - Adaptive recommendations, structured preparation worksheet and bargaining trainer.
 - Optional browser read-aloud and microphone dictation with manual review before sending; keyboard dictation fallback. Browser providers may process speech externally. Use voice while stationary; avoid confidential material.
@@ -86,8 +86,14 @@ Run `node scripts/build-pwa.mjs` with Node 20+ and serve or publish only the res
 - Contract package comparison: two packages over a common one-to-ten-year period, nominal recurring cost with compound annual increases, implementation and estimated exit/transition cost. Mandatory price, response, notice, payment, scope, security/privacy and written-term gates. Lowest modeled cost only among packages meeting entered requirements; no legal review, actual price forecasts or discounting.
 - v0.43 GitHub Actions release workflow succeeded (run 48665833622). Latest v0.46 CI not yet confirmed.
 
+## Alternative paths, saved-review coaching and notebook backups (v0.47–v0.49)
+- Alternative path replay: branch from an active checkpoint of the current completed buyer negotiation, use the actual deterministic engine, compare the alternative with the original outcome. The branch is temporary, leaves mission history unchanged and rejects offers above the case ceiling. Historical archive records do not retain complete engine checkpoints.
+- Personal coach: analyze up to ten most recently saved transcript reviews, count each known coaching finding once per review, identify recurring findings across at least two saved reviews and link to targeted drills. Rule-based and subject to selection bias; not independent AI assessment.
+- Notebook backup and restore: export or copy versioned JSON for the transcript archive and personal playbook; strict shape, bounds, duplicate ID and field validation; explicit confirmation before replacing both notebooks, rollback attempt if a storage write fails. Plaintext private backups, not encryption, full-app recovery or automatic sync. The existing progress export remains separate.
+- v0.46 GitHub Actions release workflow succeeded (run 48666960290). Latest v0.49 CI not yet confirmed.
+
 ## Testing
-Run `node scripts/check-release.mjs` to run all test scripts and build/check the static PWA package. The combined release command and Chrome smoke check passed in GitHub Actions for v0.31; v0.34 also passed; v0.37 also passed; v0.40 also passed; v0.43 also passed; latest v0.46 CI result not yet verified.
+Run `node scripts/check-release.mjs` to run all test scripts and build/check the static PWA package. The combined release command and Chrome smoke check passed in GitHub Actions for v0.31; v0.34 also passed; v0.37 also passed; v0.40 also passed; v0.43 also passed; v0.46 also passed; latest v0.49 CI result not yet verified.
 With Node 20+ and no dependencies:
 - `node test/standalone.mjs` — 723 logic assertions.
 - `node test/advanced.mjs` — 281 logic assertions.
@@ -122,9 +128,12 @@ With Node 20+ and no dependencies:
 - `node test/transcript-archive.mjs` — 9 logic assertions.
 - `node test/personal-playbook.mjs` — 9 logic assertions.
 - `node test/contract-comparison.mjs` — 11 logic assertions.
-- `node test/ui-mock.mjs` — 91 simulated DOM assertions.
+- `node test/alternative-replay.mjs` — 9 logic assertions.
+- `node test/archived-coach.mjs` — 8 logic assertions.
+- `node test/notebook-backup.mjs` — 9 logic assertions.
+- `node test/ui-mock.mjs` — 97 simulated DOM assertions.
 
-5,442 logic assertions, 91 mock-DOM assertions and 10 mock service-worker assertions (5,543 total) passed against the standalone code, plus syntax validation. The coding environment uses JSON cloning for JSON-only game states. The full modular v0.3 archive is not yet migrated. Actual browser, microphone and live deployment testing remain outstanding. A mock DOM is not a real browser.
+5,468 logic assertions, 97 mock-DOM assertions and 10 mock service-worker assertions (5,575 total) passed against the standalone code, plus syntax validation. The coding environment uses JSON cloning for JSON-only game states. The full modular v0.3 archive is not yet migrated. Actual browser, microphone and live deployment testing remain outstanding. A mock DOM is not a real browser.
 
 ## Deployment / cost boundary
 v0.3 was uploaded to Cloudflare Workers and its public URL enabled. This branch is not merged or deployed. No paid APIs, subscriptions, or cloud inference bindings are connected. Hidden case data is included in the standalone client, so it is hidden during normal play, not secured against source inspection. Future AI and account sync require verified free-tier eligibility and enforced cost limits with deterministic fallback. No secrets in this public repository.
