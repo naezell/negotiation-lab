@@ -5315,7 +5315,7 @@ function infraVoiceControls(el,button,field,reply){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR)throw Error("Local browser dictation is unavailable; try your keyboard's dictation button.");
   const r=new SR();if(!("processLocally" in r))throw Error("This browser cannot require on-device recognition. Use keyboard dictation or type.");
-  if(recognition)recognition.abort();window.speechSynthesis?.cancel();r.processLocally=true;r.lang="en-US";r.continuous=false;r.interimResults=false;recognition=r;
+  if(recognition)recognition.abort();window.speechSynthesis?.cancel();stopRecognition();r.processLocally=true;r.lang="en-US";r.continuous=false;r.interimResults=false;recognition=r;
   r.onresult=e=>{if(recognition!==r||!field.isConnected)return;let text="";for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)text+=" "+e.results[i][0].transcript;field.value=(field.value.trim()+" "+text.trim()).trim().slice(0,1200);status.textContent="Review the transcript before submitting.";};
   r.onerror=()=>{status.textContent="Local recognition unavailable or language pack missing. No cloud fallback was requested.";};r.onend=()=>{if(recognition===r)recognition=null;};r.start();status.textContent="Listening locally if supported.";
  }),status);return box;
@@ -5383,7 +5383,7 @@ function mountInstallGuide(){
  box.append(title,note,status);hero.after(box);
 }
 
-const renderInstallBase=render;render=function(){renderInstallBase();mountInstallGuide()};
+const renderInstallBase=render;render=function(){if(localStorage.getItem(INFRA_VAULT_KEY)!==null){infraLockedScreen();return;}renderInstallBase();mountInstallGuide()};
 $('home').onclick=home;if(localStorage.getItem(INFRA_VAULT_KEY)!==null)infraLockedScreen();else render();
 window.addEventListener('storage',e=>{if(e.key===INFRA_VAULT_KEY&&e.newValue!==null)location.reload();});
 if(window.isSecureContext&&"serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(()=>{});}
