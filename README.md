@@ -5,7 +5,7 @@ Independent fictional negotiation training game inspired by tactical empathy and
 ## Run locally
 Open index.html in a modern browser or use a static server. No dependencies, API keys, subscriptions or external inference calls. Progress is saved in the current browser.
 
-## v0.54 — feature branch
+## v0.55 — feature branch
 - 82 authored buyer missions, five personalities, 12 technique drills, replay, career progression and custom rehearsals.
 - Adaptive recommendations, structured preparation worksheet and bargaining trainer.
 - Optional browser read-aloud and microphone dictation with manual review before sending; keyboard dictation fallback. Browser providers may process speech externally. Use voice while stationary; avoid confidential material.
@@ -122,6 +122,12 @@ Run `node scripts/build-pwa.mjs` with Node 20+ and serve or publish only the res
 - Three authored professional cases, four difficulty settings, fixed hidden incentives, path-dependent trust/pressure/price/terms and a forecast-before-move mechanic. Explicit written package verification and authority required for acceptance. Uses deterministic keyword rules, no real-world behavior prediction or paid AI. Optional tactic forecasts are scored only on continuing turns. Expert demonstration is one authored policy executed against the same engine and level, not a claim of expert certification or optimality.
 - Per-session nine-area skill report: listening, questions, discovered interests, pressure composure, authority, concessions, trades, verification and forecast. Missing opportunities remain unassessed; aggregate is shown only with four measured skills and does not include deal outcome. Rubric is heuristic and depends on explicit observable game actions, not validated ability. Dashboard pools up to 20 recent completed advanced sessions, marks limited evidence, recommends existing technique drills only from sufficient observations, shows trends when two ten-session windows exist, and keeps previous buyer metrics separate. Local 60-record retention and one active/last run; not included in notebook backup or cloud sync.
 - v0.53 CI passed (48782891965, 48782879071). v0.54 adds engine, skill and mock DOM regression coverage. New CI pending.
+
+
+## Family and cross-viewpoint communication academies (v0.55)
+- 96 distinct fictional practice situations: 40 teen, 40 spouse (including 8 existing situations each), eight politics and eight religion/worldview. Four-stage guided approach with user-written responses, authored path-dependent tension/early pauses, perspective reversal, and separate seven-area skill reports. Structured choices drive simulated replies; text is checked for a few pressure/blame cues only, not interpreted by AI. No scoring of political or religious beliefs, persuasion, conversion, compliance or actual relationship quality. A respectful pause can be appropriate. No real profiles or targeted political persuasion.
+- Custom difficult-conversation preparation (up to 20 saved sanitized cases) and rehearsal in any track; up to 120 completed records, last/active session retained locally. Independent track score profiles pool up to 20 recent sessions with limited-evidence indicators and practice priorities. No paid services, sync or encryption. Family approaches informed by CDC teen independence and emotion coaching, Gottman gentle starts/repair, Braver Angels political dialogue, Interfaith America pluralism guidelines (links in app). Original authored cases, not affiliated programs or validated assessments.
+- v0.54 CI passed (48792932985, 48792925019); v0.55 engine and UI mock tests added, latest CI pending.
 
 ## Testing
 Run `node scripts/check-release.mjs` to run all test scripts and build/check the static PWA package. The combined release command and Chrome smoke check passed in GitHub Actions for v0.31; v0.34 also passed; v0.37 also passed; v0.40 also passed; v0.43 also passed; v0.46 also passed; latest v0.49 CI result not yet verified.
