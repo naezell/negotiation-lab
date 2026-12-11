@@ -2,7 +2,7 @@
 .filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin-bottom:14px}.filters input,select{display:block;width:100%;margin-top:6px;padding:10px;background:#0e1821;color:var(--ink);border:1px solid var(--line);border-radius:8px;font:inherit;min-height:44px}.drill-options{display:grid;gap:8px}.drill-options button{text-align:left}.case small{display:inline-block;margin-left:4px}.dossier textarea{font-size:13px}@media(max-width:720px){.filters{grid-template-columns:1fr 1fr}.filters label:first-child{grid-column:1/-1}}
 .workspace-hidden{display:none!important}
 body{padding-top:env(safe-area-inset-top,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-</style></head><body><header><div class="brand">NEGOTIATION <span>LAB</span> / FIELD AGENCY</div><div class="actions"><span id="mode" class="tag">Campaign</span><button id="home" hidden>Case files</button></div></header><main id="main"></main><footer class="foot">Prototype v0.48 · Local, rule-based counterpart and coaching · Original fictional scenarios · Independent project inspired by negotiation principles; not affiliated with Chris Voss or Black Swan Group.</footer><script type="module">// All scenarios are fictional. Numbers are authored game parameters, not market estimates.
+</style></head><body><header><div class="brand">NEGOTIATION <span>LAB</span> / FIELD AGENCY</div><div class="actions"><span id="mode" class="tag">Campaign</span><button id="home" hidden>Case files</button></div></header><main id="main"></main><footer class="foot">Prototype v0.49 · Local, rule-based counterpart and coaching · Original fictional scenarios · Independent project inspired by negotiation principles; not affiliated with Chris Voss or Black Swan Group.</footer><script type="module">// All scenarios are fictional. Numbers are authored game parameters, not market estimates.
 const rows = [
 ['salary','The Compensation Ceiling','Career','Advanced','Jordan Ellis','Staffing agency director','Negotiate the annual cost of a specialist staffing placement while preserving the role and candidate compensation.',145000,120000,135000,140000,135000,'annual package','later start and defined performance review','start|review|date','A competing staffing agency offers a viable alternative.', [['Budget timing','budget|cycle|quarter','The budget resets next month.',5000],['Internal equity','equity|band|grade','The role was approved in a different salary band.',3000],['Start flexibility','start|review|date','A delayed start lets me move funds across quarters.',0],['Black swan','priority|success|vacancy|what happens','The project sponsor has authorized a special exception to fill the vacancy.',7000]]],
 ['lease','The Empty Office','Corporate','Intermediate','Sam Patel','Commercial leasing broker','Negotiate a three-year office lease with suitable exit provisions.',96000,72000,85000,92000,85000,'annual rent','three-year lease with agreed exit clause','term|years|lease|exit','A smaller office is available nearby.',[['Vacancy','vacancy|empty|occupancy','The suite has been vacant for eight months.',5000],['Fit-out','fit.out|improvement|build','The prior tenant left usable furniture and fixtures.',3000],['Term','term|years|lease','The owner values a stable three-year tenant.',0],['Black swan','lender|pressure|deadline|what happens','The owner needs a signed lease before a refinancing review.',6000]]],
@@ -4244,6 +4244,47 @@ function mountArchivedCoach(){
  const refresh=el("button","Refresh personal coaching");refresh.type="button";refresh.onclick=paint;panel.append(refresh,out);paint();root.querySelector(".hero")?.after(panel);
 }
 const renderArchivedCoachBase=render;render=function(){renderArchivedCoachBase();mountArchivedCoach()};
+function notebookBackup(archive,moves,now=new Date()){
+ return {kind:"negotiation-lab-notebooks",version:1,created:now.toISOString(),archive,moves};
+}
+function validateNotebookBackup(raw){
+ if(typeof raw!=="string"||raw.length>2500000)throw Error("Backup must be JSON text no larger than 2.5 million characters.");
+ let b;try{b=JSON.parse(raw);}catch{throw Error("Invalid JSON backup.");}
+ if(!b||b.kind!=="negotiation-lab-notebooks"||b.version!==1||!Array.isArray(b.archive)||!Array.isArray(b.moves)||b.archive.length>30||b.moves.length>60)throw Error("Unsupported backup format or too many entries.");
+ const str=(v,max,field)=>{if(typeof v!=="string"||v.length>max)throw Error("Invalid "+field);return v;};
+ const num=(v,min,max,field)=>{if(!Number.isFinite(v)||v<min||v>max)throw Error("Invalid "+field);return v;};
+ const arr=(v,max,field)=>{if(!Array.isArray(v)||v.length>max)throw Error("Invalid "+field);return v;};
+ const idSet=new Set();
+ const unique=(v)=>{const id=str(v,120,"record ID");if(!id||idSet.has(id))throw Error("Missing or duplicate record ID.");idSet.add(id);return id;};
+ const archive=b.archive.map(r=>{
+  if(!r||typeof r!=="object")throw Error("Invalid archived review.");
+  const id=unique(r.id),date=str(r.date,64,"review date");if(!Number.isFinite(Date.parse(date)))throw Error("Invalid review date.");
+  if(!["agreement","walk","timeout","impasse"].includes(r.status)||typeof r.custom!=="boolean")throw Error("Invalid review status.");
+  const rows=arr(r.rows,24,"review turns").map((t,i)=>{
+   if(!t||!["message","offer","pause","accept","walk","legacy"].includes(t.action)||t.turn!==i+1)throw Error("Invalid turn sequence.");
+   return {turn:t.turn,action:t.action,player:str(t.player,2500,"player message"),reply:str(t.reply,4000,"counterpart reply"),tags:arr(t.tags,12,"techniques").map(x=>str(x,80,"technique")),feedback:str(t.feedback,2000,"feedback"),amount:t.amount==null?null:num(t.amount,1,2000000000,"offer")};
+  });
+  const findings=arr(r.findings,20,"findings").map(x=>{if(!x||!Object.hasOwn(archiveTopics,x.kind)||!Number.isInteger(x.turn)||x.turn<1||x.turn>rows.length)throw Error("Invalid coaching finding.");return {kind:x.kind,turn:x.turn,feedback:str(x.feedback,2000,"finding"),alternative:str(x.alternative,2000,"alternative")};});
+  return {id,date,title:str(r.title,100,"title"),caseId:str(r.caseId,160,"case ID"),custom:r.custom,profile:str(r.profile,100,"profile"),status:r.status,score:num(r.score,0,100,"score"),price:r.price==null?null:num(r.price,1,2000000000,"agreement amount"),rows,findings,focus:str(r.focus,2000,"focus")};
+ });
+ idSet.clear();
+ const moves=b.moves.map(x=>{if(!x||typeof x!=="object")throw Error("Invalid personal move.");const id=unique(x.id);if(id.startsWith("starter-"))throw Error("Starter moves cannot be replaced.");return playbookEntry({kind:str(x.kind,80,"technique"),title:str(x.title,100,"move title"),phrase:str(x.phrase,800,"response"),context:str(x.context,500,"context")},id);});
+ return {archive,moves};
+}
+function restoreNotebooks(storage,validated){
+ const keys=[ARCHIVE_KEY,PLAYBOOK_KEY],old=keys.map(k=>storage.getItem(k)),next=[validated.archive,validated.moves].map(x=>JSON.stringify(x));
+ let written=0;
+ try{for(let i=0;i<keys.length;i++){storage.setItem(keys[i],next[i]);written++;}}
+ catch(e){let failed=false;for(let i=written-1;i>=0;i--){try{if(old[i]===null)storage.removeItem(keys[i]);else storage.setItem(keys[i],old[i]);}catch{failed=true;}}throw Error(failed?"Restore failed and rollback was incomplete. Use your original backup to recover.":"Restore failed; previous notebook data was preserved.");}
+}
+function mountNotebookBackup(){
+ if(state)return;const root=$("main"),el=(t,x,cls)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;if(cls)e.className=cls;return e},btn=(t,f)=>{const e=el("button",t);e.type="button";e.onclick=f;return e};
+ const panel=el("details",undefined,"panel"),status=el("p"),area=el("textarea");status.setAttribute("role","status");area.rows=8;area.maxLength=2500000;area.setAttribute("aria-label","Notebook backup JSON");
+ panel.append(el("summary","Notebook backup and restore"),el("p","Transfer your saved transcript archive and personal playbook using a versioned JSON backup. This does not include mission scores, active games, meeting plans or car projects. The backup contains unencrypted text; keep it private. Restore replaces these two notebooks only, never merges them automatically."));
+ let validated=null;area.oninput=()=>{validated=null;status.textContent="Validate the edited backup before restoring.";};
+ panel.append(btn("Create notebook backup",()=>{try{area.value=JSON.stringify(notebookBackup(localNotebookRead(ARCHIVE_KEY),localNotebookRead(PLAYBOOK_KEY)),null,2);validated=null;status.textContent="Backup prepared. Copy it or save the JSON file privately.";}catch(e){status.textContent=e.message;}}),area,btn("Copy notebook backup",async()=>{try{if(!area.value)throw Error("Create or paste a backup.");await navigator.clipboard.writeText(area.value);status.textContent="Backup copied.";}catch{status.textContent="Select and copy the JSON text manually.";}}),btn("Download notebook backup",()=>{try{if(!area.value)throw Error("Create a backup first.");const url=URL.createObjectURL(new Blob([area.value],{type:"application/json"}));const a=el("a");a.href=url;a.download="negotiation-lab-notebooks.json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){status.textContent=e.message;}}),btn("Validate notebook backup",()=>{try{validated=validateNotebookBackup(area.value);status.textContent=`Valid backup: ${validated.archive.length} reviews and ${validated.moves.length} moves. Restore will replace both local notebooks.`;}catch(e){validated=null;status.textContent=e.message;}}),btn("Restore validated notebooks",()=>{try{if(!validated)throw Error("Validate the backup first.");if(!confirm("Replace both local notebooks with this validated backup? Export your current notebooks first if needed."))return;restoreNotebooks(localStorage,validated);validated=null;render();}catch(e){status.textContent=e.message;}}),status);root.querySelector(".hero")?.after(panel);
+}
+const renderNotebookBase=render;render=function(){renderNotebookBase();mountNotebookBackup()};
 const renderOrganizedBase=render;render=function(){renderOrganizedBase();organizeHome()};
 function mountInstallGuide(){
  if(state)return;const root=$("main"),hero=root.querySelector(".hero");if(!hero)return;
