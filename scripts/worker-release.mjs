@@ -3,7 +3,7 @@
 export function createHandler({html,manifest,sw,icons,commit,lessonIds}){
  if(!/^[a-f0-9]{40}$/.test(commit)||!Array.isArray(lessonIds)||lessonIds.some(id=>!/^lesson-\d{2}$/.test(id)))throw Error("Invalid release configuration");
  const allowed=new Set([...lessonIds.map(id=>id+".mp3"),"catalog.json"]),base="https://github.com/naezell/negotiation-lab/releases/download/audio-"+commit+"/";
- const staticHeaders={"cache-control":"no-cache","x-content-type-options":"nosniff","referrer-policy":"no-referrer","x-frame-options":"DENY","x-negotiation-lab-commit":commit,"x-negotiation-lab-release":"v0.60"};
+ const staticHeaders={"cache-control":"no-cache","x-content-type-options":"nosniff","referrer-policy":"no-referrer","x-frame-options":"DENY","x-negotiation-lab-commit":commit,"x-negotiation-lab-release":"v0.61"};
  return {async fetch(request){
   const path=new URL(request.url).pathname;if(!["GET","HEAD"].includes(request.method))return new Response("Method not allowed",{status:405,headers:{Allow:"GET, HEAD"}});
   if(path.startsWith("/audio/")){
