@@ -10,5 +10,20 @@ const click=async text=>ev('(()=>{const b=[...document.querySelectorAll("button"
 await click('Family & dialogue');await check('communication shown','[...document.querySelectorAll("details")].some(x=>!x.hidden&&x.querySelector("summary")?.textContent.startsWith("Communication academy"))');
 await ev('(()=>{const x=document.querySelector("[aria-label=\\"Search negotiation tools\\"]");x.value="encrypted backup";x.dispatchEvent(new Event("input"));return true})()');await check('cross-workspace search','[...document.querySelectorAll("details")].some(x=>!x.hidden&&x.querySelector("summary")?.textContent.startsWith("Privacy, encrypted"))');
 await click('Daily practice & learn');await check('mastery panel available','[...document.querySelectorAll("details")].some(x=>!x.hidden&&x.querySelector("summary")?.textContent.startsWith("Personal mastery"))');
+
+await check('today dashboard visible','!!document.querySelector(".today-training")');
+await click('Prepare commute audio');await check('dashboard opens audio','[...document.querySelectorAll("details")].some(x=>!x.hidden&&x.open&&x.querySelector("summary")?.textContent.startsWith("Audio Academy —"))');
+await ev('(()=>{const p=document.querySelector("[aria-label=\\"Audio lesson\\"]");p.value="lesson-01";return true})()');await click('Select one lesson');await click('Download and prepare selected audio');
+for(let i=0;i<150;i++){if(await ev('(()=>{const a=document.querySelector("[aria-label=\\"Passive audio player\\"]");return !!a?.src&&Number.isFinite(a.duration)&&a.duration>15})()'))break;await wait(100);}
+await check('real MP3 decoded online','(()=>{const a=document.querySelector("[aria-label=\\"Passive audio player\\"]");return a?.duration>15&&!a.error})()');
+for(let i=0;i<100;i++){if(await ev('!!navigator.serviceWorker?.controller'))break;await wait(100);}
+await check('service worker active','!!navigator.serviceWorker?.controller');
+await c('Network.enable');await c('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
+await click('Prepare from downloaded audio only');
+for(let i=0;i<150;i++){if(await ev('(()=>{const a=document.querySelector("[aria-label=\\"Passive audio player\\"]");return a?.duration>15&&!a.error})()'))break;await wait(100);}
+await check('cache-only audio decodes offline','(()=>{const a=document.querySelector("[aria-label=\\"Passive audio player\\"]");return a?.duration>15&&!a.error})()');
+await c('Page.reload');for(let i=0;i<100;i++){if(await ev('!!document.querySelector(".today-training")'))break;await wait(100);}await check('offline app reload','!!document.querySelector(".today-training")');
+await c('Network.emulateNetworkConditions',{offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1});
+
 await c('Emulation.setDeviceMetricsOverride',{width:1280,height:900,deviceScaleFactor:1,mobile:false});await check('desktop no overflow','document.documentElement.scrollWidth<=document.documentElement.clientWidth+2');if(errors.length)throw Error('Uncaught browser errors: '+errors.join('; '));console.log(n+' Chromium viewport and navigation checks passed.');
 }finally{ws?.close();chrome.kill();await wait(200);await rm(dir,{recursive:true,force:true}).catch(()=>{});}
