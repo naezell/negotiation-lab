@@ -1,0 +1,9 @@
+import {readFileSync} from 'node:fs';
+const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const s=html.split('<script type="module">')[1].split('</script>')[0];
+new Function(s);
+function part(a,b){const i=s.indexOf(a),j=s.indexOf(b,i);if(i<0||j<0)throw Error(a);return s.slice(i,j);}
+const sections=[["function carResearchLinks(","function mountCarLab("],["function packageComparison(","function mountPackageComparison("]].map(([a,b])=>part(a,b));
+const checks="let n=0;const check=(l,v)=>{if(!v)throw Error(l);n++};const fail=f=>{try{f();return false}catch{return true}};const req={years:3,ceiling:500000,sla:8,exit:60,days:30},a={name:'A',annual:100000,initial:10000,transition:5000,increase:10,sla:8,exit:60,days:30,scope:true,security:true,terms:true},b={...a,name:'B',annual:110000,increase:0};const r=packageComparison([a,b],req);check('escalation compounds',Math.abs(r.rows[0].recurring-331000)<.001);check('total cost',Math.abs(r.rows[0].total-346000)<.001);check('lower eligible cost',r.lowest==='B'&&Math.abs(r.spread-1000)<.001);check('unverified cheaper package not selected',packageComparison([a,{...b,security:false}],req).lowest==='A');check('both blocked',packageComparison([a,b],{...req,ceiling:100000}).lowest===null);check('response guard',!packageComparison([{...a,sla:9},b],req).rows[0].eligible);check('notice guard',!packageComparison([{...a,exit:61},b],req).rows[0].eligible);check('payment guard',!packageComparison([{...a,days:29},b],req).rows[0].eligible);check('tie recognized',packageComparison([a,{...a,name:'B'}],req).tie);check('blank input blocked',fail(()=>packageComparison([{...a,annual:''},b],req)));check('negative cost blocked',fail(()=>packageComparison([{...a,initial:-1},b],req)));return n;";
+const passed=new Function([...sections,checks].join('\n'))();
+console.log(passed+' contract comparison checks passed.');

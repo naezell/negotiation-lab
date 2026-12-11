@@ -1,0 +1,10 @@
+name = "negotiation-lab-private-sync"
+main = "worker.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = true
+[vars]
+APP_ORIGIN = "https://REPLACE-WITH-YOUR-APP-ORIGIN"
+[[d1_databases]]
+binding = "DB"
+database_name = "negotiation-lab-private-sync"
+database_id = "REPLACE-WITH-D1-ID"

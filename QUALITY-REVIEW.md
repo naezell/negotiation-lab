@@ -1,0 +1,8 @@
+# v0.58 quality review
+
+- Scope: source and existing regression suite across all current labs; targeted improvements to local persistence, vault recovery, skill evidence, daily mastery inventory, navigation and advanced dialogue. Not a line-by-line independent audit of every scenario or a penetration test.
+- 222 distinct decision stems (111 practice, 111 reserved assessment): original 74 plus 148 new contextual variants. Four new stems per track-skill pair use shared response choices within that expansion family. This is transfer practice, not psychometric validation; do not claim 222 independent skill measurements. Existing IDs retained. Distinct item IDs, not repeated answers, now establish decision-practice weaknesses.
+- Vault unlock retains ciphertext until restoration succeeds; quota failure leaves encrypted copy intact. Locked-tab writes blocked; old silent persist failure now warns. Keep external encrypted backups, close other tabs, and avoid confidential data. Unlocked storage remains plaintext. No security audit or live sync deployment.
+- Grading: early walk without discovery opportunities leaves discovery unassessed. Communication pressure flags cannot earn credit on the scored choice. Model remains heuristic. Existing grades not retroactively rewritten.
+- Navigation: cross-workspace search includes section headings, matches multiple words. Added Chromium mobile/desktop workflow checks; emulation is not an iPhone test. Advanced opponent response now transitions toward terms after discovery. Free-text remains rule-based.
+- Release: merge only after CI passes. Production deployment uses existing Worker; optional cloud sync backend is not provisioned.
