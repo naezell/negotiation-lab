@@ -5,7 +5,7 @@ Independent fictional negotiation training game inspired by tactical empathy and
 ## Run locally
 Open index.html in a modern browser or use a static server. No dependencies, API keys, subscriptions or external inference calls. Progress is saved in the current browser.
 
-## v0.55 — feature branch
+## v0.56 — feature branch
 - 82 authored buyer missions, five personalities, 12 technique drills, replay, career progression and custom rehearsals.
 - Adaptive recommendations, structured preparation worksheet and bargaining trainer.
 - Optional browser read-aloud and microphone dictation with manual review before sending; keyboard dictation fallback. Browser providers may process speech externally. Use voice while stationary; avoid confidential material.
@@ -128,6 +128,12 @@ Run `node scripts/build-pwa.mjs` with Node 20+ and serve or publish only the res
 - 96 distinct fictional practice situations: 40 teen, 40 spouse (including 8 existing situations each), eight politics and eight religion/worldview. Four-stage guided approach with user-written responses, authored path-dependent tension/early pauses, perspective reversal, and separate seven-area skill reports. Structured choices drive simulated replies; text is checked for a few pressure/blame cues only, not interpreted by AI. No scoring of political or religious beliefs, persuasion, conversion, compliance or actual relationship quality. A respectful pause can be appropriate. No real profiles or targeted political persuasion.
 - Custom difficult-conversation preparation (up to 20 saved sanitized cases) and rehearsal in any track; up to 120 completed records, last/active session retained locally. Independent track score profiles pool up to 20 recent sessions with limited-evidence indicators and practice priorities. No paid services, sync or encryption. Family approaches informed by CDC teen independence and emotion coaching, Gottman gentle starts/repair, Braver Angels political dialogue, Interfaith America pluralism guidelines (links in app). Original authored cases, not affiliated programs or validated assessments.
 - v0.54 CI passed (48792932985, 48792925019); v0.55 engine and UI mock tests added, latest CI pending.
+
+
+## Personal mastery system (v0.56)
+- Five selectable tracks or mixed practice. One up-to-five-item daily session across tracks; due items first, then fresh items targeting supported simulation gaps, then other fresh items. 37 original practice decisions and 37 separately reserved assessment decisions (one each per track-skill combination). No invented fresh items; pool exhaustion shown. A correct answer schedules review after 1/3/7/14/30 days; a miss resets to next day. The fixed intervals are design choices, not a validated individual schedule.
+- Reserved assessments of up to nine decisions, no feedback until complete, exposure recorded on first display (abandonment does not make a question unseen again). Practice and assessment scores separate from existing simulation scores. Persistent active session, 120 retained completed records, per-item schedule, 16 original micro-lessons and three approach comparisons. Skill gaps require repeated practice or sufficient observed simulation opportunities. No paid AI, notifications, cross-device sync or encryption. Decision-item scores do not establish real-world skill mastery; only one reserved item per track-skill, so fresh assessment inventory is limited.
+- Learning rationale: practice testing and spacing (https://www.frontiersin.org/journals/education/articles/10.3389/feduc.2021.581216/full); original examples informed by Harvard PON, Black Swan and Crucial Learning public materials (links in app). v0.55 tests passed (48794252592, 48794242352). New v0.56 regression and mock UI tests pending.
 
 ## Testing
 Run `node scripts/check-release.mjs` to run all test scripts and build/check the static PWA package. The combined release command and Chrome smoke check passed in GitHub Actions for v0.31; v0.34 also passed; v0.37 also passed; v0.40 also passed; v0.43 also passed; v0.46 also passed; latest v0.49 CI result not yet verified.
