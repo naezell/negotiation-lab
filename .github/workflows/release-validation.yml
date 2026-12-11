@@ -12,7 +12,7 @@ concurrency:
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
@@ -21,6 +21,15 @@ jobs:
         with:
           node-version: '22'
       - run: node scripts/check-release.mjs
+      - name: Install local audio renderer
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng ffmpeg
+      - name: Generate and validate offline audio lessons
+        run: node scripts/build-audio.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: negotiation-lab-v059-pwa
+          path: dist/
+          retention-days: 7
       - name: Browser smoke check
         shell: bash
         run: |

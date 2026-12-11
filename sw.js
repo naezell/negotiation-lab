@@ -1,5 +1,5 @@
 // Cache the app shell only. Never store live research API responses.
-const CACHE='negotiation-lab-shell-v058';
+const CACHE='negotiation-lab-shell-v059';
 const PREFIX='negotiation-lab-shell-';
 const ROOT=new URL('./',self.location.href);
 const assets=['./','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];

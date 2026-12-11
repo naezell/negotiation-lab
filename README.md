@@ -5,7 +5,7 @@ Independent fictional negotiation training game inspired by tactical empathy and
 ## Run locally
 Open index.html in a modern browser or use a static server. No dependencies, API keys, subscriptions or external inference calls. Progress is saved in the current browser.
 
-## v0.58 — quality release
+## v0.59 — audio academy
 - 82 authored buyer missions, five personalities, 12 technique drills, replay, career progression and custom rehearsals.
 - Adaptive recommendations, structured preparation worksheet and bargaining trainer.
 - Optional browser read-aloud and microphone dictation with manual review before sending; keyboard dictation fallback. Browser providers may process speech externally. Use voice while stationary; avoid confidential material.
@@ -200,3 +200,6 @@ Actual browser validation; validate the completed 100-scenario library in a brow
 - Grading: early walk without discovery opportunities leaves discovery unassessed. Communication pressure flags cannot earn credit on the scored choice. Model remains heuristic. Existing grades not retroactively rewritten.
 - Navigation: cross-workspace search includes section headings, matches multiple words. Added Chromium mobile/desktop workflow checks; emulation is not an iPhone test. Advanced opponent response now transitions toward terms after discovery. Free-text remains rule-based.
 - Release: merge only after CI passes. Production deployment uses existing Worker; optional cloud sync backend is not provisioned.
+
+## Audio Academy (v0.59)
+50 original short synthetic-narration lessons, 15 professional, 10 teen, 10 spouse, five each politics/religion/car. Passive listening only; prepare and start before travel; stop if distracting. No interactive driving practice. `node scripts/build-audio.mjs` requires espeak-ng, ffmpeg, ffprobe; generates uniform mono MP3 files into dist/audio with durations/size validation; CI uploads complete static bundle. Serve dist including audio files; old single-HTML Worker wrapper is insufficient. Download/cache selected lessons while parked, then assemble one continuous CBR MP3 blob, optionally save it to Files. Media Session integration best effort; actual Bluetooth/lock-screen and concatenated file playback on iPhone unverified. Browser cache can be evicted; downloaded file is safer. Personalized five-lesson playlists use supported skill gaps and listening history without generating private scripts. Completed listening is not scored. Parked coach explicitly gates all interaction, has manual microphone activation and transcript review, automatic local voice readback if supported and spoken debrief; professional and guided communication simulation records update existing skill profiles. Unfinished parked practice is not persisted. No remote inference or TTS fees; public CI renders open-source speech. Real-device testing and deployment outstanding. No claim that listening is distraction-free.
