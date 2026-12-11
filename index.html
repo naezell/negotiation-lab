@@ -4285,6 +4285,75 @@ function mountNotebookBackup(){
  panel.append(btn("Create notebook backup",()=>{try{area.value=JSON.stringify(notebookBackup(localNotebookRead(ARCHIVE_KEY),localNotebookRead(PLAYBOOK_KEY)),null,2);validated=null;status.textContent="Backup prepared. Copy it or save the JSON file privately.";}catch(e){status.textContent=e.message;}}),area,btn("Copy notebook backup",async()=>{try{if(!area.value)throw Error("Create or paste a backup.");await navigator.clipboard.writeText(area.value);status.textContent="Backup copied.";}catch{status.textContent="Select and copy the JSON text manually.";}}),btn("Download notebook backup",()=>{try{if(!area.value)throw Error("Create a backup first.");const url=URL.createObjectURL(new Blob([area.value],{type:"application/json"}));const a=el("a");a.href=url;a.download="negotiation-lab-notebooks.json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){status.textContent=e.message;}}),btn("Validate notebook backup",()=>{try{validated=validateNotebookBackup(area.value);status.textContent=`Valid backup: ${validated.archive.length} reviews and ${validated.moves.length} moves. Restore will replace both local notebooks.`;}catch(e){validated=null;status.textContent=e.message;}}),btn("Restore validated notebooks",()=>{try{if(!validated)throw Error("Validate the backup first.");if(!confirm("Replace both local notebooks with this validated backup? Export your current notebooks first if needed."))return;restoreNotebooks(localStorage,validated);validated=null;render();}catch(e){status.textContent=e.message;}}),status);root.querySelector(".hero")?.after(panel);
 }
 const renderNotebookBase=render;render=function(){renderNotebookBase();mountNotebookBackup()};
+
+const resolutionCases=[
+{id:"handoff",title:"Repair a troubled project handoff",role:"Operations lead",brief:"Agree on a reliable handoff without committing staff to unapproved overtime. A previous rollout damaged trust.",opening:"Your team keeps promising things that we end up fixing. I cannot sign up for another handoff like that.",facts:[["capacity","capacity|staff|overtime|coverage|workload","Only one operations analyst is available on weekdays; weekend coverage is not approved."],["criteria","criteria|quality|acceptance|checklist|test","Operations needs a written acceptance checklist and a named owner."],["pilot","pilot|phase|schedule|timing|rollout","A two-week weekday pilot is acceptable if both teams review the results."]],plans:[["Two-week weekday pilot; one named owner, shared acceptance checklist and review before rollout.",true],["Delay rollout until weekday capacity is confirmed; agree on a checklist, owner and review date.",true],["Launch this weekend and promise that operations will cover any problems.",false]]},
+{id:"priority",title:"Resolve competing executive priorities",role:"Business sponsor",brief:"Protect the agreed delivery capacity while finding a workable sequence for two urgent requests.",opening:"Both initiatives must launch this month. I don't want to hear that we have to choose.",facts:[["deadline","deadline|date|timing|sequence|schedule","The external demonstration is fixed, but the internal launch can move by two weeks."],["scope","scope|minimum|demo|feature|deliver","The demonstration needs only the core workflow, not the complete feature set."],["authority","authority|approve|approval|owner|decision","The sponsor can approve sequencing but cannot authorize additional headcount."]],plans:[["Deliver the core demonstration first, shift the internal launch two weeks, and document sponsor approval.",true],["Ask the sponsor to choose a smaller internal release after the demonstration; document both scopes and review dates.",true],["Promise both full releases and assume extra staff will become available.",false]]},
+{id:"feedback",title:"Rebuild trust after difficult feedback",role:"Team colleague",brief:"Reach a constructive working agreement without admitting to unsupported accusations or agreeing to public criticism.",opening:"You made me look incompetent in that meeting. I do not want to work together again.",facts:[["impact","impact|meeting|concern|happened|felt|specific","The colleague felt blindsided by feedback raised in a large meeting."],["channel","private|channel|feedback|communicat","They prefer sensitive feedback in a private conversation first."],["review","review|check.in|follow.up|next|repair","They will try a weekly check-in for one month, then jointly review whether it helps."]],plans:[["Give sensitive feedback privately, hold weekly check-ins for one month and review the arrangement together.",true],["Agree on a private feedback channel and a four-week trial of short scheduled check-ins, with either person able to raise concerns.",true],["Promise never to question their work again, including genuine quality concerns.",false]]},
+{id:"boundary",title:"Set a sustainable family scheduling boundary",role:"Family member",brief:"Find a reliable arrangement without promising availability you do not have.",opening:"You are never available when I need help. Why can't you just make time?",facts:[["need","need|help|priority|important|what matters","The main need is a predictable ride on Tuesday rather than unlimited availability."],["time","time|day|tuesday|schedule|available","Tuesday after 6 works; an earlier pickup is not essential."],["backup","backup|alternative|cancel|notice|emergency","A backup ride is available if they receive notice the previous day."]],plans:[["Offer Tuesday after 6, confirm the time each week and give previous-day notice if the backup is needed.",true],["Agree on a shared Tuesday schedule after 6 and activate the backup if availability cannot be confirmed the previous day.",true],["Promise to be available whenever needed, even when your calendar conflicts.",false]]}
+];
+function resolutionStart(spec){return {id:spec.id,status:"active",turn:0,found:[],respect:2,proposal:null,verified:false,history:[{role:"counterpart",text:spec.opening}],notes:[]};}
+function resolutionStep(spec,previous,a){
+ if(!spec||previous.id!==spec.id||previous.status!=="active")throw Error("This exercise is not active.");
+ const s=structuredClone(previous);let player="",reply="",note="";
+ if(a.type==="message"){
+  player=String(a.text||"").trim();if(!player||player.length>1200)throw Error("Enter a response of 1–1200 characters.");
+  const last=[...s.history].reverse().find(x=>x.role==="counterpart")?.text||"";
+  const tags=classify(player,last),hostile=tags.includes("hostile");
+  const inquiry=player.includes("?")&&(/\b(how|what|when|who|which|where|why|can|could|would|is|are|do|does)\b/i.test(player)||tags.includes("mirror"));
+  const fresh=!hostile&&inquiry?spec.facts.find(([id,pattern])=>!s.found.includes(id)&&new RegExp(pattern,"i").test(player)):null;
+  const empathy=tags.some(t=>["labeling","summary","mirror","accusation audit"].includes(t));
+  if(hostile){s.respect=Math.max(0,s.respect-2);reply="I am not comfortable continuing in that tone. Can we discuss the specific issue?";note="Avoid personal attacks; return to the issue.";}
+  else if(fresh){s.found.push(fresh[0]);reply=fresh[2];note="A relevant question surfaced a constraint.";}
+  else if(empathy){s.respect=Math.min(4,s.respect+1);reply="I appreciate that you are trying to understand. What specific concern should we work through?";note="A recognized empathy technique can open the conversation; test your interpretation.";}
+  else if(inquiry){const known=spec.facts.find(([id,pattern])=>s.found.includes(id)&&new RegExp(pattern,"i").test(player));reply=known?known[2]:"Can you be more specific about what you need to understand?";note=known?"You revisited an established fact.":"Ask a focused question about a concrete constraint.";}
+  else {reply="I hear you, but I need a practical way forward.";note="Try a specific question, a tentative reflection, or a structured proposal.";}
+ }else if(a.type==="propose"){
+  if(!Number.isInteger(a.index)||!spec.plans[a.index])throw Error("Choose a proposed plan.");
+  player="Propose: "+spec.plans[a.index][0];s.verified=false;s.proposal=null;
+  if(!spec.plans[a.index][1]){reply="That commitment is not workable.";note="Do not promise beyond your stated boundary.";}
+  else if(s.found.length!==spec.facts.length){reply="Before I agree, we still need to clarify the outstanding constraints.";note="Discover all three constraints before proposing a final agreement.";}
+  else if(s.respect===0){reply="We need to restore a constructive tone before committing.";note="Acknowledge the concern and repair rapport.";}
+  else{s.proposal=a.index;reply="That plan could work. Let's confirm who does what and when.";note="Workable plan proposed; confirmation remains necessary.";}
+ }else if(a.type==="verify"){
+  if(s.proposal===null||s.respect===0)throw Error("Establish a workable proposal and constructive tone before verification.");
+  player="Confirm responsibilities, timing and review: "+spec.plans[s.proposal][0];s.verified=true;reply="I confirm those fictional commitments as stated. We can review if conditions change.";note="The current plan has been explicitly confirmed.";
+ }else if(a.type==="accept"){
+  if(s.proposal===null||!s.verified||s.respect===0)throw Error("Verify a workable plan before agreeing.");
+  player="Confirm agreement.";reply="Agreed. We will follow the confirmed plan.";note="Agreement meets the exercise constraints.";s.status="agreement";
+ }else if(a.type==="walk"){
+  player="End the discussion without agreement.";reply="We can revisit this when we are ready.";note="A respectful pause is preferable to an unsupported commitment.";s.status="walk";
+ }else throw Error("Unknown action.");
+ if(s.respect===0)s.verified=false;
+ s.turn++;s.history.push({role:"player",text:player},{role:"counterpart",text:reply});s.notes.push(note);
+ if(s.turn>=18&&s.status==="active")s.status="timeout";
+ return s;
+}
+function resolutionReport(spec,s){return {score:Math.min(100,Math.round(40*s.found.length/spec.facts.length)+5*s.respect+20*Number(s.verified)+20*Number(s.status==="agreement")),missing:spec.facts.filter(x=>!s.found.includes(x[0])).map(x=>x[2])};}
+function mountResolutionLab(){
+ if(state)return;const root=$("main"),el=(t,x,cls)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;if(cls)e.className=cls;return e},btn=(t,f)=>{const e=el("button",t);e.type="button";e.onclick=f;return e};
+ const panel=el("details",undefined,"panel"),out=el("div"),status=el("p"),pick=el("select");status.setAttribute("role","status");pick.setAttribute("aria-label","Conflict conversation case");
+ panel.append(el("summary","Conflict Lab — free-text conversations"),el("p","Four fictional conversations. Practice asking questions in your own words, discovering constraints and negotiating a workable nonfinancial agreement. Responses are deterministic and keyword-based, not generative AI. The score is a practice heuristic."));
+ for(const x of resolutionCases){const o=el("option",x.title);o.value=x.id;pick.append(o);}panel.append(pick);
+ let spec=null,run=null;
+ const save=()=>{saved.resolutionActive=run.status==="active"?run:null;if(run.status!=="active")saved.resolutionBest={...(saved.resolutionBest||{}),[spec.id]:Math.max(saved.resolutionBest?.[spec.id]||0,resolutionReport(spec,run).score)};try{localStorage.setItem(STORE,JSON.stringify(saved));status.textContent="";}catch{status.textContent="Local save failed. Keep this page open to continue; progress may not survive a reload.";}};
+ const paint=()=>{out.replaceChildren();if(!run)return;out.append(el("h3",spec.title),el("p",spec.brief),el("p","Turn "+run.turn+"/18 · "+run.found.length+"/3 constraints discovered"));
+ const thread=el("div",undefined,"transcript");for(const m of run.history){const b=el("div",undefined,"bubble "+m.role);b.append(el("small",m.role==="player"?"YOU":spec.role),el("p",m.text));thread.append(b);}out.append(thread);
+ if(run.notes.length)out.append(el("p","Coach: "+run.notes.at(-1),"muted"));
+ if(run.status!=="active"){const r=resolutionReport(spec,run);out.append(el("h3",run.status+" · "+r.score+"/100"));for(const f of r.missing)out.append(el("p","Missed constraint: "+f));out.append(el("p","A walk-away can be appropriate in real life; this fictional scenario has a workable agreement."));return;}
+ const act=a=>{try{run=resolutionStep(spec,run,a);save();paint();}catch(e){status.textContent=e.message;}};
+ const input=el("textarea");input.rows=3;input.maxLength=1200;input.setAttribute("aria-label","Your conflict response");
+ out.append(input,btn("Send conflict response",()=>act({type:"message",text:input.value})));
+ const plans=el("select");plans.setAttribute("aria-label","Proposed resolution");for(const [i,p] of spec.plans.entries()){const o=el("option",p[0]);o.value=String(i);plans.append(o);}
+ const propose=btn("Propose resolution",()=>act({type:"propose",index:Number(plans.value)})),verify=btn("Confirm responsibilities and timing",()=>act({type:"verify"})),accept=btn("Accept confirmed resolution",()=>act({type:"accept"}));verify.disabled=run.proposal===null||run.respect===0;accept.disabled=!run.verified||run.proposal===null||run.respect===0;
+ out.append(el("p","Current proposal: "+(run.proposal===null?"None":spec.plans[run.proposal][0])+(run.verified?" (confirmed)":"")),plans,propose,verify,accept,btn("Pause without agreement",()=>act({type:"walk"})));
+ };
+ panel.append(btn("Start conflict conversation",()=>{if(saved.resolutionActive&&!confirm("Replace the unfinished conflict conversation?"))return;spec=resolutionCases.find(x=>x.id===pick.value);if(!spec)return;run=resolutionStart(spec);save();paint();}));
+ if(saved.resolutionActive){panel.append(btn("Resume conflict conversation",()=>{spec=resolutionCases.find(x=>x.id===saved.resolutionActive.id);if(!spec){status.textContent="Saved exercise is no longer available.";return;}run=structuredClone(saved.resolutionActive);pick.value=spec.id;paint();}));}
+ panel.append(el("p","Best scores: "+resolutionCases.map(x=>x.title+" "+(saved.resolutionBest?.[x.id]??"—")).join(" · ")),status,out);root.querySelector(".hero")?.after(panel);
+}
+const renderResolutionBase=render;render=function(){renderResolutionBase();mountResolutionLab()};
+
 const renderOrganizedBase=render;render=function(){renderOrganizedBase();organizeHome()};
 function mountInstallGuide(){
  if(state)return;const root=$("main"),hero=root.querySelector(".hero");if(!hero)return;

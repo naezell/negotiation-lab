@@ -5,7 +5,7 @@ Independent fictional negotiation training game inspired by tactical empathy and
 ## Run locally
 Open index.html in a modern browser or use a static server. No dependencies, API keys, subscriptions or external inference calls. Progress is saved in the current browser.
 
-## v0.49 — feature branch
+## v0.50 — feature branch
 - 82 authored buyer missions, five personalities, 12 technique drills, replay, career progression and custom rehearsals.
 - Adaptive recommendations, structured preparation worksheet and bargaining trainer.
 - Optional browser read-aloud and microphone dictation with manual review before sending; keyboard dictation fallback. Browser providers may process speech externally. Use voice while stationary; avoid confidential material.
@@ -92,6 +92,11 @@ Run `node scripts/build-pwa.mjs` with Node 20+ and serve or publish only the res
 - Notebook backup and restore: export or copy versioned JSON for the transcript archive and personal playbook; strict shape, bounds, duplicate ID and field validation; explicit confirmation before replacing both notebooks, rollback attempt if a storage write fails. Plaintext private backups, not encryption, full-app recovery or automatic sync. The existing progress export remains separate.
 - v0.46 GitHub Actions release workflow succeeded (run 48666960290). Latest v0.49 CI not yet confirmed.
 
+
+## Free-text conflict conversations (v0.50)
+- Four original nonfinancial exercises: project handoffs, competing priorities, difficult feedback and family scheduling. Type your own questions, discover three authored constraints, negotiate one of two feasible plans, explicitly confirm responsibilities and timing, then agree or pause. Keyword-based deterministic responses, not AI; local resumable sessions and separate best scores, no paid API or network request. A heuristic score is not a validated interpersonal assessment. The four exercises supplement the original mission library.
+- v0.49 release checks and Chrome smoke workflow passed (runs 48690841760 and 48690833235). v0.50 adds a focused regression test to the existing release suite; its CI result is pending.
+
 ## Testing
 Run `node scripts/check-release.mjs` to run all test scripts and build/check the static PWA package. The combined release command and Chrome smoke check passed in GitHub Actions for v0.31; v0.34 also passed; v0.37 also passed; v0.40 also passed; v0.43 also passed; v0.46 also passed; latest v0.49 CI result not yet verified.
 With Node 20+ and no dependencies:
@@ -139,4 +144,4 @@ With Node 20+ and no dependencies:
 v0.3 was uploaded to Cloudflare Workers and its public URL enabled. This branch is not merged or deployed. No paid APIs, subscriptions, or cloud inference bindings are connected. Hidden case data is included in the standalone client, so it is hidden during normal play, not secured against source inspection. Future AI and account sync require verified free-tier eligibility and enforced cost limits with deterministic fallback. No secrets in this public repository.
 
 ## Next
-Actual browser validation; validate the completed 100-scenario library in a browser; free-tier AI with cost protection; nonfinancial free-text mode; richer multi-party conversation; authenticated synchronization; safe stationary voice practice.
+Actual browser validation; validate the completed 100-scenario library in a browser; richer multi-party conversation; authenticated synchronization; safe stationary voice practice; optional free-tier AI only with verified cost protection.
