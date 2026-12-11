@@ -5,7 +5,7 @@ Independent fictional negotiation training game inspired by tactical empathy and
 ## Run locally
 Open index.html in a modern browser or use a static server. No dependencies, API keys, subscriptions or external inference calls. Progress is saved in the current browser.
 
-## v0.53 — feature branch
+## v0.54 — feature branch
 - 82 authored buyer missions, five personalities, 12 technique drills, replay, career progression and custom rehearsals.
 - Adaptive recommendations, structured preparation worksheet and bargaining trainer.
 - Optional browser read-aloud and microphone dictation with manual review before sending; keyboard dictation fallback. Browser providers may process speech externally. Use voice while stationary; avoid confidential material.
@@ -116,6 +116,12 @@ Run `node scripts/build-pwa.mjs` with Node 20+ and serve or publish only the res
 - Saved fictional counterpart profile separates self-reported observations from hypotheses and test questions. Strategy generator provides authority/alternative gaps, opening, discovery, conditional trades and evidence-separated copyable meeting card. Optional simulated bargaining ladder is based only on entered target, not market pricing.
 - Three automatically selected fictional buyer styles using saved project numbers, launch and per-style retained history. Existing nonfinancial custom rehearsal editor remains available. Corrected project IDs so first-run buyer history and nonfinancial session link to the saved project.
 - Up to 40 meeting rounds per project with factual notes, proposed terms, confirmed commitments, unresolved issues, next actions and follow-up dates, due list, completion and rule-based post-meeting review. Local unencrypted data only; no real meeting recording, notification, cloud sync or full backup. v0.52 CI passed (48707071122, 48707067603); v0.53 adds logic regression tests, latest CI pending.
+
+
+## Dynamic simulation and skill mastery (v0.54)
+- Three authored professional cases, four difficulty settings, fixed hidden incentives, path-dependent trust/pressure/price/terms and a forecast-before-move mechanic. Explicit written package verification and authority required for acceptance. Uses deterministic keyword rules, no real-world behavior prediction or paid AI. Optional tactic forecasts are scored only on continuing turns. Expert demonstration is one authored policy executed against the same engine and level, not a claim of expert certification or optimality.
+- Per-session nine-area skill report: listening, questions, discovered interests, pressure composure, authority, concessions, trades, verification and forecast. Missing opportunities remain unassessed; aggregate is shown only with four measured skills and does not include deal outcome. Rubric is heuristic and depends on explicit observable game actions, not validated ability. Dashboard pools up to 20 recent completed advanced sessions, marks limited evidence, recommends existing technique drills only from sufficient observations, shows trends when two ten-session windows exist, and keeps previous buyer metrics separate. Local 60-record retention and one active/last run; not included in notebook backup or cloud sync.
+- v0.53 CI passed (48782891965, 48782879071). v0.54 adds engine, skill and mock DOM regression coverage. New CI pending.
 
 ## Testing
 Run `node scripts/check-release.mjs` to run all test scripts and build/check the static PWA package. The combined release command and Chrome smoke check passed in GitHub Actions for v0.31; v0.34 also passed; v0.37 also passed; v0.40 also passed; v0.43 also passed; v0.46 also passed; latest v0.49 CI result not yet verified.

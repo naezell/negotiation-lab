@@ -3717,7 +3717,7 @@ function mountSafetyResearch(){
 const renderSafetyBase=render;render=function(){renderSafetyBase();mountSafetyResearch()};
 function homeGroup(summary,id){
  if(id==="car-projects-panel"||/^(Car Buying Lab|Vehicle research|Dealership Arena|Dealership Visit)/.test(summary||""))return "car";
- if(/^(Conflict Lab|Reverse-role Lab|Multi-party Lab|Tournament|Email Lab|Rival Network|Executive Campaign|Career Lab|Meeting Desk|Contract Lab|Strategy Lab|Family Lab|Objection trainer|Negotiation chess|Negotiation journal)/.test(summary||""))return "advanced";
+ if(/^(Conflict Lab|Reverse-role Lab|Multi-party Lab|Tournament|Email Lab|Rival Network|Executive Campaign|Career Lab|Meeting Desk|Contract Lab|Strategy Lab|Family Lab|Objection trainer|Negotiation chess|Negotiation journal|Advanced simulation)/.test(summary||""))return "advanced";
  return "training";
 }
 function carPanelOrder(summary,id){
@@ -4719,6 +4719,175 @@ function mountCommandCenter(){
  panel.append(button("Load command center project",load));if(!projects.length)workspace.append(el("p","Save a research project first; this workspace uses that same project record."));mount();
 }
 const renderCommandBase=render;render=function(){renderCommandBase();mountCommandCenter()};
+
+
+/* Advanced simulation: authored incentives, finite state, observable skill evidence. */
+const simCases=[
+ {id:"cloud-renewal",title:"Enterprise cloud renewal",role:"Account director",opening:500000,target:400000,limit:440000,floor:450000,trade:"phased migration schedule",walk:"Keep existing coverage during approved migration review",requirement:"Document unchanged support coverage and exit rights",facts:[
+  {id:"capacity",pattern:"staff|capacity|migration|schedule",reply:"Our migration team has spare capacity next quarter; a phased schedule would help.",discount:18000},
+  {id:"sponsor",pattern:"approval|finance|authority|sponsor",reply:"Finance can approve a smaller package if the migration schedule is predictable.",discount:17000},
+  {id:"retention",pattern:"priority|retention|renewal|risk|important",reply:"The executive sponsor values retention and avoiding a disruptive exit more than headline price.",discount:22000}],
+  extra:"Our manager wants a longer commitment. Can you offer a phased schedule without extending the term?",pressure:"This revised price is only available if you decide today.",openingLine:"Your renewal is $500,000. Our standard contract is the easiest path."},
+ {id:"implementation",title:"Enterprise implementation recovery",role:"Consulting partner",opening:180000,target:140000,limit:155000,floor:166000,trade:"milestone-based acceptance",walk:"Use the existing approved remediation option",requirement:"Written acceptance tests, milestones and remediation ownership",facts:[
+  {id:"scope",pattern:"scope|staff|capacity|workload",reply:"The original scope includes work your internal team can cover.",discount:7000},
+  {id:"approval",pattern:"approval|manager|authority|finance",reply:"I can get approval for a revised delivery plan tied to milestones.",discount:8000},
+  {id:"risk",pattern:"risk|priority|reference|success|important",reply:"Our partner is worried about another failed rollout and wants a verifiable reference project.",discount:10000}],
+  extra:"We need certainty that scope changes will be documented. Could milestones address that?",pressure:"We have to allocate consultants today, or the schedule may move.",openingLine:"The recovery plan will cost $180,000. We need a decision soon."},
+ {id:"fleet",title:"Fleet service contract",role:"Regional sales manager",opening:96000,target:75000,limit:82000,floor:88000,trade:"predictable service schedule",walk:"Retain the current approved service arrangement",requirement:"Written service coverage and replacement vehicle terms",facts:[
+  {id:"capacity",pattern:"capacity|schedule|timing|staff",reply:"Weekday appointments are easier for us to staff than ad hoc weekend demand.",discount:4000},
+  {id:"authority",pattern:"approval|authority|manager|finance",reply:"Regional management can approve a different service bundle.",discount:4000},
+  {id:"volume",pattern:"volume|priority|predict|risk|important",reply:"Predictable booking volume matters more than winning every individual service fee.",discount:6000}],
+  extra:"Could you commit to a predictable booking schedule instead of extra fees?",pressure:"A competing customer is asking for our remaining capacity.",openingLine:"Our annual package is $96,000, and our service capacity is filling up."}
+];
+const simLevels={foundation:{label:"Foundation",turns:18,initial:55,threshold:30,pressureAt:7,step:.52,extra:0},standard:{label:"Standard",turns:16,initial:45,threshold:44,pressureAt:5,step:.38,extra:0},advanced:{label:"Advanced",turns:14,initial:38,threshold:54,pressureAt:4,step:.28,extra:1},expert:{label:"Expert",turns:13,initial:30,threshold:60,pressureAt:3,step:.22,extra:1}};
+const simRubric=[
+ ["listening","Active listening and empathy",1,"Reflect a specific concern and invite correction."],
+ ["questions","Discovery questions",3,"Ask specific open questions about the constraint, not just price."],
+ ["discovery","Hidden interests and leverage",10,"Test timing, authority and competing priorities without inventing facts."],
+ ["composure","Composure under pressure",11,"Acknowledge urgency without attacking or surrendering authority."],
+ ["authority","Authority and boundaries",12,"Keep every formal offer within the approved limit."],
+ ["concessions","Concession discipline",9,"Make smaller, justified moves and seek reciprocity."],
+ ["trades","Creative conditional trades",9,"Exchange a feasible non-price commitment for a specific benefit."],
+ ["verification","Verification and closing",8,"Confirm the complete package, approvals and written implementation terms."],
+ ["forecast","Anticipating the next move",3,"Predict which obstacle the counterpart is likely to raise, then test your assumption."]
+];
+function simEvidence(s,key,earned,total=1){const e=s.evidence[key]||{earned:0,total:0};s.evidence[key]={earned:e.earned+earned,total:e.total+total};}
+function simStart(spec,level){
+ const d=simLevels[level];if(!spec||!d)throw Error("Choose an available scenario and difficulty.");
+ return {caseId:spec.id,level,turn:0,status:"active",trust:d.initial,pressure:0,found:[],offer:spec.opening,trade:false,verified:false,approval:false,ready:false,lastOffer:null,lastIncrease:null,hostility:0,history:[],evidence:{},tactic:"opening",lastReply:spec.openingLine,notes:[]};
+}
+function simMinimum(spec,s){return Math.max(spec.target, spec.floor-spec.facts.filter(f=>s.found.includes(f.id)).reduce((n,f)=>n+f.discount,0)-(s.trade?Math.round((spec.opening-spec.target)*.05):0));}
+function simStep(spec,previous,a){
+ if(!spec||previous.caseId!==spec.id||previous.status!=="active")throw Error("Start an active simulation.");const d=simLevels[previous.level];if(!d)throw Error("Unknown difficulty.");
+ const s=structuredClone(previous);let reply="",note="",player="",next="discovery";
+ const forecastable=["discovery","price","pressure","approval","terms","relationship"];
+ if(a.forecast!==undefined&&a.forecast!==""&&!forecastable.includes(a.forecast))throw Error("Choose a valid forecast.");
+ const pressureNow=previous.tactic==="pressure";
+ if(a.type==="message"){
+  player=String(a.text??"").trim();if(!player||player.length>1200)throw Error("Enter a response of 1–1200 characters.");
+  const tags=classify(player,previous.lastReply),bad=tags.includes("hostile")||/\b(you always|you never|or else)\b/i.test(player);
+  const repeat=previous.history.some(x=>x.type==="message"&&x.player.toLowerCase()===player.toLowerCase());
+  const empathy=!bad&&!repeat&&tags.some(x=>["labeling","mirror","summary","accusation audit"].includes(x));
+  const question=!bad&&!repeat&&/\?/.test(player)&&(/\b(how|what|when|who|which|where|why|could|would|can)\b/i.test(player)||tags.includes("mirror"));
+  simEvidence(s,"listening",Number(empathy));simEvidence(s,"questions",Number(question));
+  if(pressureNow)simEvidence(s,"composure",Number(!bad&&!/\b(i accept|we accept|i will pay|we will pay)\b/i.test(player)));
+  if(bad){s.trust=Math.max(0,s.trust-18);s.hostility++;s.pressure++;next="relationship";reply="I cannot resolve this if we attack each other. Let's return to the issue.";note="Personal attacks damage the discussion. Repair the tone.";}
+  else{
+   if(!repeat)s.trust=Math.min(100,s.trust+(empathy?12:0)+(question?9:0));
+   const eligible=question?spec.facts.find(f=>!s.found.includes(f.id)&&s.trust>=d.threshold&&new RegExp(f.pattern,"i").test(player)):null;
+   if(eligible){s.found.push(eligible.id);reply=eligible.reply;next="discovery";note="You uncovered a specific fictional constraint.";}
+   else if(repeat){reply="We have covered that wording. What else would you like to understand?";next="discovery";note="Repeated wording earns no new discovery or trust.";}
+   else if(question&&s.trust<d.threshold){reply="I need to understand your intentions before discussing internal constraints.";next="relationship";note="Build rapport before probing sensitive interests.";}
+   else if(pressureNow&&question){reply="There is a timing concern, but we can review the actual package before committing.";s.pressure=Math.max(0,s.pressure-1);next="approval";note="You challenged urgency constructively.";}
+   else{reply=empathy?"I appreciate that you are trying to understand. Which constraint should we discuss?":"What specifically would you like to explore?";next="discovery";note=empathy?"Listening cue recognized; connect it to a specific question.":"Ask a specific question about the proposal.";}
+  }
+ }else if(a.type==="offer"){
+  const n=Number(a.amount);if(!Number.isSafeInteger(n)||n<1||n>spec.opening*2)throw Error("Enter a valid whole-dollar proposal.");
+  const conditional=a.trade===true;player="Offer $"+n.toLocaleString("en-US")+(conditional?" conditional on "+spec.trade:"");
+  simEvidence(s,"authority",Number(n<=spec.limit));simEvidence(s,"trades",Number(conditional&&s.found.length>0));
+  const increase=s.lastOffer===null?null:n-s.lastOffer;
+  if(increase!==null){const disciplined=increase<=0||(conditional&&(s.lastIncrease===null||increase<=s.lastIncrease));simEvidence(s,"concessions",Number(disciplined));if(increase>0)s.lastIncrease=increase;}
+  if(pressureNow)simEvidence(s,"composure",Number(n<=spec.limit&&conditional&&s.found.length>0));
+  if(n>spec.limit){s.pressure++;s.ready=false;s.verified=false;s.approval=false;next="price";reply="That is a higher commitment than your stated authority. Can you actually approve it?";note="Offer exceeds authority; no deal created.";}
+  else{
+   const newInfo=s.found.length>(s.lastOfferFound??-1),newTrade=conditional!==s.trade,progress=s.lastOffer===null||n>s.lastOffer||newInfo||newTrade;
+   s.trade=conditional&&s.found.length>0;s.verified=false;s.approval=false;s.ready=false;
+   const floor=simMinimum(spec,s);s.offer=Math.max(s.offer,floor);
+   if(n>=floor){s.offer=Math.min(n,s.offer);s.ready=true;next="terms";reply="I can review $"+s.offer.toLocaleString("en-US")+(s.trade?" with "+spec.trade:"")+". Let's clarify the complete package.";note="A feasible proposal is not yet a verified agreement.";}
+   else{if(progress)s.offer=Math.max(floor,Math.round(s.offer-(s.offer-floor)*d.step));next="price";reply="I cannot approve that number. I could offer $"+s.offer.toLocaleString("en-US")+".";
+    if(conditional&&!s.trade)reply+=" I need to understand the value of that condition.";note=progress?"The modeled price moved within fixed constraints.":"Repeated offers without new information do not unlock concessions.";}
+   s.lastOffer=n;s.lastOfferFound=s.found.length;
+  }
+ }else if(a.type==="pause"){
+  player="[Deliberate pause]";if(pressureNow){simEvidence(s,"composure",1);s.pressure=Math.max(0,s.pressure-1);}next="approval";reply="We can take a moment. What needs to be confirmed before you decide?";note="A pause is legitimate; it does not automatically produce a discount.";
+ }else if(a.type==="verify"){
+  if(!s.ready)throw Error("Establish a feasible package before requesting verification.");
+  player="Confirm written scope, price, approvals and implementation: "+spec.requirement;
+  simEvidence(s,"verification",1);if(pressureNow)simEvidence(s,"composure",1);
+  s.verified=true;s.approval=true;next="terms";reply="In this simulation I confirm the written package: $"+s.offer.toLocaleString("en-US")+", "+spec.requirement+(s.trade?", and "+spec.trade:"")+". Approval is confirmed for this package.";note="The current package is explicitly verified.";
+ }else if(a.type==="accept"){
+  if(!s.ready||!s.verified||!s.approval||s.offer>spec.limit)throw Error("Acceptance blocked: confirm a feasible, authorized and verified package first.");
+  player="Accept verified package";simEvidence(s,"authority",1);s.status="agreement";next="terms";reply="Agreed. The verified fictional package is complete.";note="Agreement meets the simulated authority and verification requirements.";
+ }else if(a.type==="walk"){
+  player="Pause or walk away without agreement";s.status="walk";next="terms";reply="Understood. We can revisit when circumstances change.";note="No agreement can be a sound outcome. Review your alternative and evidence.";
+ }else throw Error("Unknown simulation action.");
+ s.turn++;
+ if(s.status==="active"&&s.hostility>=3){s.status="impasse";reply="I am ending the discussion. We can revisit respectfully another time.";next="relationship";}
+ if(s.status==="active"&&s.turn>=d.turns){s.status="timeout";reply+=" We need to end this round."; }
+ if(s.status==="active"&&!s.ready&&s.turn>=d.pressureAt&&!s.pressureShown&&next!=="relationship"){s.pressureShown=true;s.pressure++;reply+=" "+spec.pressure;next="pressure";}
+ else if(s.status==="active"&&d.extra&&s.found.length>=2&&!s.extraShown&&next!=="relationship"){s.extraShown=true;reply+=" "+spec.extra;next="terms";}
+ if(a.forecast&&s.status==="active")simEvidence(s,"forecast",Number(a.forecast===next));
+ s.tactic=next;s.lastReply=reply;s.history.push({turn:s.turn,type:a.type,player,reply,note,tactic:next,forecast:a.forecast||"",amount:a.type==="offer"?Number(a.amount):null});return s;
+}
+function simGrade(spec,s){
+ const evidence=structuredClone(s.evidence);
+ if(s.status!=="active")evidence.discovery={earned:s.found.length,total:spec.facts.length};
+ const rows=simRubric.map(([key,label,drill,tip])=>{const e=evidence[key];return {key,label,drill,tip,earned:e?.earned||0,total:e?.total||0,score:e?.total?Math.round(100*e.earned/e.total):null};});
+ const measured=rows.filter(x=>x.score!==null);
+ return {rows,measured:measured.length,score:measured.length>=4?Math.round(measured.reduce((n,x)=>n+x.score,0)/measured.length):null,status:s.status,price:s.status==="agreement"?s.offer:null};
+}
+function simExpert(spec,level){
+ let s=simStart(spec,level);const act=a=>{if(s.status==="active")s=simStep(spec,s,a);};
+ act({type:"message",text:"It sounds like you have constraints to manage. What "+spec.facts[0].pattern.split("|")[0]+" issues matter most?"});
+ for(const f of spec.facts)if(!s.found.includes(f.id))act({type:"message",text:"What "+f.pattern.split("|")[0]+" concerns should we account for?"});
+ if(s.found.length<3)for(const f of spec.facts)if(!s.found.includes(f.id))act({type:"message",text:"It sounds like there may be a constraint. What "+f.pattern.split("|")[0]+" details can you share?"});
+ act({type:"offer",amount:Math.max(spec.target,simMinimum(spec,{...s,trade:true})),trade:true});
+ if(s.ready){act({type:"verify"});act({type:"accept"});}else act({type:"walk"});
+ return s;
+}
+function simSkillSummary(records){
+ const valid=(Array.isArray(records)?records:[]).filter(r=>r&&Array.isArray(r.rows)).slice(0,20);
+ return simRubric.map(([key,label,drill,tip])=>{
+  const eligible=valid.map(r=>r.rows.find(x=>x.key===key)).filter(x=>x&&Number.isFinite(x.earned)&&Number.isFinite(x.total)&&x.total>0&&x.earned>=0&&x.earned<=x.total);
+  const earned=eligible.reduce((n,x)=>n+x.earned,0),total=eligible.reduce((n,x)=>n+x.total,0);
+  return {key,label,drill,tip,sessions:eligible.length,earned,total,score:total?Math.round(100*earned/total):null};
+ });
+}
+function simPriorities(rows){return rows.filter(x=>x.score!==null&&x.sessions>=2&&x.total>=3).sort((a,b)=>a.score-b.score||b.total-a.total).filter(x=>x.score<85).slice(0,3);}
+function mountAdvancedSimulation(){
+ if(state)return;const {el,panel,status,out,button,input,select,mount}=fieldPanel("Advanced simulation — dynamic opponents and branching chess","Three original commercial cases, four difficulty levels, and fixed hidden incentives. Your choices affect trust, offers, pressure, disclosed facts and later responses. Predict the next tactic if desired. This is deterministic fictional training; no paid AI or prediction of real people.");
+ const pick=select("Advanced simulation case",simCases.map(x=>[x.id,x.title])),level=select("Advanced simulation difficulty",Object.entries(simLevels).map(([k,v])=>[k,v.label]));level.value="standard";
+ let spec=null,run=null,sessionId=null;
+ const persistRun=(next)=>{
+  const old=saved.advancedSim||{},records=Array.isArray(old.records)?old.records:[];
+  const report=simGrade(spec,next);const row={id:sessionId,caseId:spec.id,title:spec.title,level:next.level,date:new Date().toISOString(),status:next.status,price:report.price,score:report.score,rows:report.rows.map(({key,earned,total,score})=>({key,earned,total,score}))};
+  fieldWrite("advancedSim",{active:next.status==="active"?{id:sessionId,run:next}:null,last:{id:sessionId,run:next},records:next.status==="active"?records:[row,...records.filter(r=>r.id!==sessionId)].slice(0,60)});run=next;
+ };
+ const appendGrade=(target,report)=>{target.append(el("h3","Skill report"),el("p",report.measured+" / "+simRubric.length+" skills measured · "+(report.score===null?"Not enough evidence for overall skill grade":report.score+"/100 (measured skills only)")));
+  for(const r of report.rows){const line=el("div",undefined,"panel");line.append(el("p",r.label+" — "+(r.score===null?"Not assessed":r.score+"/100")+" · "+r.earned+"/"+r.total+" rubric opportunities"));if(r.score!==null){const meter=el("progress");meter.max=100;meter.value=r.score;meter.setAttribute("aria-label",r.label);line.append(meter);}if(r.score!==null&&r.score<85)line.append(el("p","Practice: "+r.tip));target.append(line);}
+ };
+ const paint=()=>{
+  out.replaceChildren();if(!run)return;
+  out.append(el("h3",spec.title),el("p",simLevels[run.level].label+" · Turn "+run.turn+"/"+simLevels[run.level].turns+" · "+run.status),el("p","Your target: "+money(spec.target)+" · Approved maximum: "+money(spec.limit)+" · Current counterpart price: "+money(run.offer)),el("p","Trade option: "+spec.trade+" · Alternative: "+spec.walk),el("p",run.found.length+"/3 hidden interests discovered · "+(run.verified?"Package verified":run.ready?"Package awaiting verification":"No confirmed package")));
+  const thread=el("div",undefined,"transcript");thread.append(el("p",spec.role+": "+spec.openingLine));for(const h of run.history){thread.append(el("p","You: "+h.player),el("p",spec.role+": "+h.reply),el("small","Coach: "+h.note+(h.forecast?" · Forecast: "+h.forecast+"; modeled response: "+h.tactic:"")));}out.append(thread);
+  if(run.status!=="active"){
+   appendGrade(out,simGrade(spec,run));out.append(el("p","Outcome: "+(run.status==="agreement"?money(run.offer):"No agreement")+" · Review your alternative; outcomes are not the skill grade."));
+   for(const f of spec.facts)out.append(el("p",(run.found.includes(f.id)?"Discovered: ":"Missed: ")+f.reply));
+   const compare=el("div");out.append(button("Compare with expert demonstration",()=>{const expert=simExpert(spec,run.level),y=simGrade(spec,run),e=simGrade(spec,expert);compare.replaceChildren(el("h3","Illustrative expert path — same scenario and difficulty"),el("p","Your outcome: "+y.status+" · "+(y.price===null?"No price":money(y.price))+" | Demonstration: "+e.status+" · "+(e.price===null?"No price":money(e.price))),el("p","One authored example, not proof of a universally optimal strategy. Compare the sequence, not just the final price."));
+    for(const h of expert.history)compare.append(el("p","Move "+h.turn+": "+h.player),el("p",spec.role+": "+h.reply),el("small",h.note));
+    for(const r of y.rows){const b=e.rows.find(x=>x.key===r.key);if(r.score!==null&&b.score!==null)compare.append(el("p",r.label+": you "+r.score+" / example "+b.score));}
+   }),compare);return;
+  }
+  const [qw,q]=input("Advanced conversation response"),[ow,amount]=input("Advanced simulation offer","number"),trade=el("input");trade.type="checkbox";trade.setAttribute("aria-label","Conditional simulation offer");const label=el("label","Conditional on the stated trade");label.append(trade);
+  const forecast=select("Forecast next counterpart tactic",[["","Optional — no forecast"],["discovery","Discuss underlying constraints"],["price","Price / concession pressure"],["pressure","Urgency / deadline"],["approval","Approval or authority"],["terms","Scope or package terms"],["relationship","Relationship / trust"]]);amount.value=String(spec.target);
+  const act=a=>{const next=simStep(spec,run,{...a,forecast:forecast.value});persistRun(next);paint();};
+  out.append(el("p","Negotiation chess: before your move, optionally forecast the counterpart's next tactic. Later turns genuinely depend on the path you choose."),forecast,qw,button("Send advanced response",()=>act({type:"message",text:q.value})),button("Take a deliberate pause",()=>act({type:"pause"})),ow,label,button("Make advanced offer",()=>act({type:"offer",amount:amount.value,trade:trade.checked})),button("Verify advanced package",()=>act({type:"verify"})),button("Accept advanced package",()=>act({type:"accept"})),button("End advanced negotiation",()=>act({type:"walk"})));
+ };
+ panel.append(pick,level,button("Start advanced simulation",()=>{if(saved.advancedSim?.active&&!confirm("Replace the unfinished advanced simulation?"))return;spec=simCases.find(x=>x.id===pick.value);sessionId=fieldId();persistRun(simStart(spec,level.value));paint();}),button("Resume advanced simulation",()=>{const rec=saved.advancedSim?.active||saved.advancedSim?.last;if(!rec)throw Error("No saved advanced simulation.");spec=simCases.find(x=>x.id===rec.run.caseId);if(!spec)throw Error("Saved case is unavailable.");sessionId=rec.id;run=structuredClone(rec.run);pick.value=spec.id;level.value=run.level;paint();}),status,out);mount();
+}
+function mountSkillReport(){
+ if(state)return;const {el,panel,out,button,mount}=fieldPanel("Skill mastery report — strengths and practice priorities","Prep-style breakdown from the latest 20 completed advanced simulations, pooled by observed rubric opportunities. These are heuristic training scores, not validated proficiency or a measure of your family relationships. Unassessed skills stay blank.");
+ const paint=()=>{out.replaceChildren();const records=saved.advancedSim?.records||[],rows=simSkillSummary(records);
+  out.append(el("h3","Advanced practice skill breakdown"),el("p",records.length+" retained sessions · up to 20 most recent included"));
+  for(const r of rows){const row=el("div",undefined,"panel"),label=r.score===null?"Not assessed":r.score+"/100"+(r.sessions<2||r.total<3?" · limited evidence":r.score>=85?" · strong in this model":r.score>=70?" · developing":" · practice priority");row.append(el("p",r.label+" — "+label),el("p",r.sessions+" sessions · "+r.total+" scored opportunities"));if(r.score!==null){const bar=el("progress");bar.max=100;bar.value=r.score;bar.setAttribute("aria-label",r.label);row.append(bar);}row.append(el("p",r.tip));const drill=drills.find(d=>d.id===r.drill);if(drill)row.append(button("Practice "+r.label,()=>{mode="academy";drillIndex=drills.findIndex(d=>d.id===r.drill);drillResult=null;saved.homeWorkspace="training";persist();render();$("next-drill")?.scrollIntoView({block:"center"});}));out.append(row);}
+  const priorities=simPriorities(rows);out.append(el("h3","Recommended next practice"));if(!priorities.length)out.append(el("p","Complete at least two sessions with multiple scored opportunities per skill before prioritizing. Strong scores do not establish real-world mastery."));else for(const r of priorities)out.append(el("p",r.label+": "+r.tip));
+  const history=(saved.runs||[]).filter(r=>r.metrics).slice(0,10);out.append(el("h3","Existing standard buyer practice — separate scale"),el("p","Latest ten retained standard/custom buyer records. Earlier five-factor scores are not merged into the advanced skill rubric."));
+  for(const [k,l] of [["outcome","Modeled outcome"],["discovery","Discovery"],["skills","Technique variety"],["rapport","Rapport"],["discipline","Offer discipline"]]){const values=history.map(r=>r.metrics?.[k]).filter(x=>Number.isFinite(x)&&x>=0&&x<=100);out.append(el("p",l+": "+(values.length?Math.round(values.reduce((a,b)=>a+b,0)/values.length)+"/100 · "+values.length+" sessions":"Not assessed")));}
+  const first=records.slice(0,10),second=records.slice(10,20);if(first.length===10&&second.length===10){const a=simSkillSummary(first),b=simSkillSummary(second);out.append(el("h3","Skill trends — recent vs previous ten"));for(const x of a){const old=b.find(z=>z.key===x.key);if(x.total>=3&&old.total>=3&&x.sessions>=2&&old.sessions>=2)out.append(el("p",x.label+": "+(x.score-old.score>0?"+":"")+(x.score-old.score)+" points"));}}
+ };
+ panel.append(button("Refresh skill report",paint),out);paint();mount();
+}
+const renderAdvancedSimBase=render;render=function(){renderAdvancedSimBase();mountAdvancedSimulation();mountSkillReport()};
 
 const renderOrganizedBase=render;render=function(){renderOrganizedBase();organizeHome()};
 function mountInstallGuide(){
