@@ -5,7 +5,7 @@ Independent fictional negotiation training game inspired by tactical empathy and
 ## Run locally
 Open index.html in a modern browser or use a static server. No dependencies, API keys, subscriptions or external inference calls. Progress is saved in the current browser.
 
-## v0.56 — feature branch
+## v0.57 — feature branch
 - 82 authored buyer missions, five personalities, 12 technique drills, replay, career progression and custom rehearsals.
 - Adaptive recommendations, structured preparation worksheet and bargaining trainer.
 - Optional browser read-aloud and microphone dictation with manual review before sending; keyboard dictation fallback. Browser providers may process speech externally. Use voice while stationary; avoid confidential material.
@@ -134,6 +134,14 @@ Run `node scripts/build-pwa.mjs` with Node 20+ and serve or publish only the res
 - Five selectable tracks or mixed practice. One up-to-five-item daily session across tracks; due items first, then fresh items targeting supported simulation gaps, then other fresh items. 37 original practice decisions and 37 separately reserved assessment decisions (one each per track-skill combination). No invented fresh items; pool exhaustion shown. A correct answer schedules review after 1/3/7/14/30 days; a miss resets to next day. The fixed intervals are design choices, not a validated individual schedule.
 - Reserved assessments of up to nine decisions, no feedback until complete, exposure recorded on first display (abandonment does not make a question unseen again). Practice and assessment scores separate from existing simulation scores. Persistent active session, 120 retained completed records, per-item schedule, 16 original micro-lessons and three approach comparisons. Skill gaps require repeated practice or sufficient observed simulation opportunities. No paid AI, notifications, cross-device sync or encryption. Decision-item scores do not establish real-world skill mastery; only one reserved item per track-skill, so fresh assessment inventory is limited.
 - Learning rationale: practice testing and spacing (https://www.frontiersin.org/journals/education/articles/10.3389/feduc.2021.581216/full); original examples informed by Harvard PON, Black Swan and Crucial Learning public materials (links in app). v0.55 tests passed (48794252592, 48794242352). New v0.56 regression and mock UI tests pending.
+
+
+## Infrastructure, privacy and mobile navigation (v0.57)
+- Optional built-in on-device AI phrasing lab for fictional commercial replies only. Browser capability detection, explicit activation, 20 requests per enabled session, no cloud inference fallback or scoring changes. Chrome Prompt API compatibility varies by device; live local model not verified. See https://developer.chrome.com/docs/ai/get-started.
+- Local English voice playback and opt-in processLocally dictation in advanced and communication sessions; fallback is typing/keyboard dictation, not app-managed cloud speech. Existing basic voice controls remain. Device speech support not verified on iPhone.
+- Full encrypted snapshot for three existing app storage keys (core state, archive, playbook), AES-256-GCM/PBKDF2-SHA256 600,000 iterations with unique salt/IV. Manual encrypted download/transfer/validate/replace; no automatic merge. Explicit lock removes the three plaintext keys after encrypted vault write, unlock restores plaintext and reloads. While unlocked data remains plaintext; close other tabs, keep a separate encrypted backup, no passphrase recovery. This is local app protection, not protection against malware or malicious extensions; not a security audit.
+- Optional single-user Cloudflare Worker/D1 encrypted snapshot sync in sync/; origin + random token, bounded request body and compare-and-swap revision, manual push/pull. Not deployed or provisioned. Requires configuring dedicated Free plan infrastructure; free limits apply, paid accounts may incur charges. No automatic sync or merge. Manual encrypted transfer works without backend. No data is uploaded unless user explicitly pushes.
+- Six mobile workspaces and cross-workspace tool search, improved tap targets, cache bump. v0.56 CI passed (48796314983, 48796308777). v0.57 regression and crypto/sync tests pending. No device/live backend testing yet.
 
 ## Testing
 Run `node scripts/check-release.mjs` to run all test scripts and build/check the static PWA package. The combined release command and Chrome smoke check passed in GitHub Actions for v0.31; v0.34 also passed; v0.37 also passed; v0.40 also passed; v0.43 also passed; v0.46 also passed; latest v0.49 CI result not yet verified.

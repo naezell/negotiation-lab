@@ -2,7 +2,9 @@
 .filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin-bottom:14px}.filters input,select{display:block;width:100%;margin-top:6px;padding:10px;background:#0e1821;color:var(--ink);border:1px solid var(--line);border-radius:8px;font:inherit;min-height:44px}.drill-options{display:grid;gap:8px}.drill-options button{text-align:left}.case small{display:inline-block;margin-left:4px}.dossier textarea{font-size:13px}@media(max-width:720px){.filters{grid-template-columns:1fr 1fr}.filters label:first-child{grid-column:1/-1}}
 .workspace-hidden{display:none!important}
 body{padding-top:env(safe-area-inset-top,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-</style></head><body><header><div class="brand">NEGOTIATION <span>LAB</span> / FIELD AGENCY</div><div class="actions"><span id="mode" class="tag">Campaign</span><button id="home" hidden>Case files</button></div></header><main id="main"></main><footer class="foot">Prototype v0.49 · Local, rule-based counterpart and coaching · Original fictional scenarios · Independent project inspired by negotiation principles; not affiliated with Chris Voss or Black Swan Group.</footer><script type="module">// All scenarios are fictional. Numbers are authored game parameters, not market estimates.
+
+.mobile-workspaces{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mobile-workspaces button{min-height:48px;white-space:normal;overflow-wrap:anywhere}input[type=search]{width:100%;min-height:44px;margin:8px 0}details.panel>summary{min-height:44px;display:flex;align-items:center;cursor:pointer} @media(max-width:560px){.mobile-workspaces{grid-template-columns:repeat(2,minmax(0,1fr))}.mobile-workspaces button{font-size:.86rem;padding:9px}main{padding-inline:12px}}
+</style></head><body><header><div class="brand">NEGOTIATION <span>LAB</span> / FIELD AGENCY</div><div class="actions"><span id="mode" class="tag">Campaign</span><button id="home" hidden>Case files</button></div></header><main id="main"></main><footer class="foot">Prototype v0.57 · Local, rule-based counterpart and coaching · Original fictional scenarios · Independent project inspired by negotiation principles; not affiliated with Chris Voss or Black Swan Group.</footer><script type="module">// All scenarios are fictional. Numbers are authored game parameters, not market estimates.
 const rows = [
 ['salary','The Compensation Ceiling','Career','Advanced','Jordan Ellis','Staffing agency director','Negotiate the annual cost of a specialist staffing placement while preserving the role and candidate compensation.',145000,120000,135000,140000,135000,'annual package','later start and defined performance review','start|review|date','A competing staffing agency offers a viable alternative.', [['Budget timing','budget|cycle|quarter','The budget resets next month.',5000],['Internal equity','equity|band|grade','The role was approved in a different salary band.',3000],['Start flexibility','start|review|date','A delayed start lets me move funds across quarters.',0],['Black swan','priority|success|vacancy|what happens','The project sponsor has authorized a special exception to fill the vacancy.',7000]]],
 ['lease','The Empty Office','Corporate','Intermediate','Sam Patel','Commercial leasing broker','Negotiate a three-year office lease with suitable exit provisions.',96000,72000,85000,92000,85000,'annual rent','three-year lease with agreed exit clause','term|years|lease|exit','A smaller office is available nearby.',[['Vacancy','vacancy|empty|occupancy','The suite has been vacant for eight months.',5000],['Fit-out','fit.out|improvement|build','The prior tenant left usable furniture and fixtures.',3000],['Term','term|years|lease','The owner values a stable three-year tenant.',0],['Black swan','lender|pressure|deadline|what happens','The owner needs a signed lease before a refinancing review.',6000]]],
@@ -3736,17 +3738,18 @@ function organizeHome(){
  if(state)return;const root=$("main"),hero=root.querySelector(".hero");if(!hero)return;
  const nav=document.createElement("section");nav.className="panel";nav.setAttribute("aria-label","Main workspace navigation");
  const title=document.createElement("h2");title.textContent="Choose your workspace";nav.append(title);
- const row=document.createElement("div");row.className="actions";nav.append(row);
+ const row=document.createElement("div");row.className="actions mobile-workspaces";nav.append(row);
  const intro=document.createElement("p");nav.append(intro);
- const groups={training:[],advanced:[],car:[]};
- for(const child of Array.from(root.children)){if(child===hero)continue;const summary=child.tagName==="DETAILS"?child.querySelector("summary")?.textContent||"":"";groups[homeGroup(summary,child.id)].push({child,summary});}
+ const groups={training:[],advanced:[],real:[],communication:[],car:[],settings:[]};
+ for(const child of Array.from(root.children)){if(child===hero)continue;const summary=child.tagName==="DETAILS"?child.querySelector("summary")?.textContent||"":"";groups[infraWorkspace(summary,child.id)].push({child,summary});}
  groups.car.sort((a,b)=>carPanelOrder(a.summary,a.child.id)-carPanelOrder(b.summary,b.child.id));
  // Move existing nodes, retaining live form state and event handlers.
  for(const item of groups.car)root.append(item.child);
- const copy={training:"Case files, technique drills, custom rehearsals and career progress.",advanced:"Seller, conflict, committee, email, tournaments, rivals and executive challenges.",car:"Your vehicle purchase workspace: research, collect quotes, plan, negotiate and verify."};
- const buttons={};
- function select(key){if(!Object.hasOwn(groups,key))key="training";saved.homeWorkspace=key;for(const [group,items] of Object.entries(groups))for(const {child} of items){child.hidden=group!==key;child.classList.toggle("workspace-hidden",group!==key);}for(const [k,button] of Object.entries(buttons)){button.classList.toggle("primary",k===key);button.setAttribute("aria-pressed",String(k===key));}intro.textContent=copy[key];persist();}
- for(const [k,label] of [["training","Case files & academy"],["advanced","Advanced practice"],["car","Car Buying Lab"]]){const button=document.createElement("button");button.type="button";button.textContent=label;button.onclick=()=>select(k);buttons[k]=button;row.append(button);}
+ const copy={training:"Daily practice, skill reports, lessons and case files.",advanced:"Dynamic opponents, seller, conflict, committee and advanced practice.",real:"Research, prepare and rehearse real negotiations; review contracts and follow up.",communication:"Teen, marriage, politics and religion practice and skill reports.",car:"Vehicle research, quotes, negotiation and purchase verification.",settings:"On-device AI, privacy, encrypted backup and device transfer."};
+ const buttons={},search=document.createElement("input");search.type="search";search.placeholder="Find a tool across all workspaces";search.setAttribute("aria-label","Search negotiation tools");nav.append(search);
+ function select(key){search.value="";if(!Object.hasOwn(groups,key))key="training";saved.homeWorkspace=key;for(const [group,items] of Object.entries(groups))for(const {child} of items){child.hidden=group!==key;child.classList.toggle("workspace-hidden",group!==key);}for(const [k,button] of Object.entries(buttons)){button.classList.toggle("primary",k===key);button.setAttribute("aria-pressed",String(k===key));}intro.textContent=copy[key];persist();}
+ search.oninput=()=>{const q=search.value.trim();if(!q){select(saved.homeWorkspace||"training");return;}const items=Object.values(groups).flat(),matches=new Set(infraPanelSearch(items,q));for(const item of items){item.child.hidden=!matches.has(item);item.child.classList.toggle("workspace-hidden",!matches.has(item));}for(const b of Object.values(buttons)){b.classList.toggle("primary",false);b.setAttribute("aria-pressed","false");}intro.textContent=matches.size+" matching tools across workspaces";};
+ for(const [k,label] of [["training","Daily practice & learn"],["advanced","Advanced simulations"],["real","Real negotiations"],["communication","Family & dialogue"],["car","Car Buying Lab"],["settings","Settings & privacy"]]){const button=document.createElement("button");button.type="button";button.textContent=label;button.onclick=()=>select(k);buttons[k]=button;row.append(button);}
  hero.after(nav);
  for(const id of ["campaign","academy"]){const button=$(id);if(button){const prior=button.onclick;button.onclick=e=>{saved.homeWorkspace="training";persist();prior?.(e);};}}
  select(saved.homeWorkspace||"training");
@@ -4871,7 +4874,7 @@ function mountAdvancedSimulation(){
   const [qw,q]=input("Advanced conversation response"),[ow,amount]=input("Advanced simulation offer","number"),trade=el("input");trade.type="checkbox";trade.setAttribute("aria-label","Conditional simulation offer");const label=el("label","Conditional on the stated trade");label.append(trade);
   const forecast=select("Forecast next counterpart tactic",[["","Optional — no forecast"],["discovery","Discuss underlying constraints"],["price","Price / concession pressure"],["pressure","Urgency / deadline"],["approval","Approval or authority"],["terms","Scope or package terms"],["relationship","Relationship / trust"]]);amount.value=String(spec.target);
   const act=a=>{const next=simStep(spec,run,{...a,forecast:forecast.value});persistRun(next);paint();};
-  out.append(el("p","Negotiation chess: before your move, optionally forecast the counterpart's next tactic. Later turns genuinely depend on the path you choose."),forecast,qw,button("Send advanced response",()=>act({type:"message",text:q.value})),button("Take a deliberate pause",()=>act({type:"pause"})),ow,label,button("Make advanced offer",()=>act({type:"offer",amount:amount.value,trade:trade.checked})),button("Verify advanced package",()=>act({type:"verify"})),button("Accept advanced package",()=>act({type:"accept"})),button("End advanced negotiation",()=>act({type:"walk"})));
+  out.append(el("p","Negotiation chess: before your move, optionally forecast the counterpart's next tactic. Later turns genuinely depend on the path you choose."),forecast,qw,infraVoiceControls(el,button,q,run.lastReply),button("Send advanced response",()=>act({type:"message",text:q.value})),button("Take a deliberate pause",()=>act({type:"pause"})),ow,label,button("Make advanced offer",()=>act({type:"offer",amount:amount.value,trade:trade.checked})),button("Verify advanced package",()=>act({type:"verify"})),button("Accept advanced package",()=>act({type:"accept"})),button("End advanced negotiation",()=>act({type:"walk"})));
  };
  panel.append(pick,level,button("Start advanced simulation",()=>{if(saved.advancedSim?.active&&!confirm("Replace the unfinished advanced simulation?"))return;spec=simCases.find(x=>x.id===pick.value);sessionId=fieldId();persistRun(simStart(spec,level.value));paint();}),button("Resume advanced simulation",()=>{const rec=saved.advancedSim?.active||saved.advancedSim?.last;if(!rec)throw Error("No saved advanced simulation.");spec=simCases.find(x=>x.id===rec.run.caseId);if(!spec)throw Error("Saved case is unavailable.");sessionId=rec.id;run=structuredClone(rec.run);pick.value=spec.id;level.value=run.level;paint();}),status,out);mount();
 }
@@ -5050,7 +5053,7 @@ function mountDialogueAcademy(){
   }
   out.append(el("p","Other participant: "+run.last),el("p",["First listen or explain the perspective.","Clarify the boundary and invite input.","Handle evidence or rising tension.","Repair or agree on a respectful next step."][run.stage]));
   const [w,q]=input("Your communication response"),opts=dialogueChoices(spec,run),order=[0,1,2].sort((a,b)=>((a+run.stage+spec.id.length)%3)-((b+run.stage+spec.id.length)%3)),choice=select("Your communication approach",order.map(i=>[i,opts[i].label]));
-  out.append(w,choice,button("Send communication response",()=>{store(dialogueStep(spec,run,{type:"respond",text:q.value,choice:Number(choice.value)}));paint();}),button("Respectfully pause conversation",()=>{store(dialogueStep(spec,run,{type:"pause"}));paint();}));
+  out.append(w,choice,infraVoiceControls(el,button,q,run.last),button("Send communication response",()=>{store(dialogueStep(spec,run,{type:"respond",text:q.value,choice:Number(choice.value)}));paint();}),button("Respectfully pause conversation",()=>{store(dialogueStep(spec,run,{type:"pause"}));paint();}));
  };
  const start=rev=>{if(saved.dialogueAcademy?.active&&!confirm("Replace the unfinished communication exercise?"))return;spec=library().find(x=>x.id===pick.value);if(!spec)throw Error("Choose a scenario.");sid=fieldId();store(dialogueStart(spec,rev));paint();};
  panel.append(button("Start communication practice",()=>start(false)),button("Start perspective reversal",()=>start(true)),button("Resume communication practice",()=>{const rec=saved.dialogueAcademy?.active||saved.dialogueAcademy?.last;if(!rec)throw Error("No saved practice.");sid=rec.id;spec=rec.spec;run=structuredClone(rec.run);group.value=spec.group;refresh();pick.value=spec.id;paint();}),status,out);
@@ -5226,6 +5229,149 @@ function mountMasteryLibrary(){
 }
 const renderPersonalMasteryBase=render;render=function(){renderPersonalMasteryBase();mountMasteryLibrary();mountPersonalMastery()};
 
+
+/* Infrastructure: opt-in local AI, private voice, encrypted snapshots and manual sync. */
+const INFRA_VAULT_KEY="negotiation-lab-locked-v1";
+const INFRA_KEYS=["negotiator-v1","negotiator-transcript-archive-v1","negotiator-personal-playbook-v1"];
+const INFRA_MAX=4500000,INFRA_SYNC_MAX=1400000;
+function infraTree(value,depth=0,count={n:0}){
+ if(++count.n>250000||depth>55)throw Error("Backup structure is too large or deeply nested.");
+ if(value===null||typeof value==="boolean"||typeof value==="string")return;
+ if(typeof value==="number"&&Number.isFinite(value))return;
+ if(Array.isArray(value)){for(const x of value)infraTree(x,depth+1,count);return;}
+ if(!value||typeof value!=="object"||Object.getPrototypeOf(value)!==Object.prototype)throw Error("Invalid backup value.");
+ for(const [k,v] of Object.entries(value)){if(["__proto__","constructor","prototype"].includes(k))throw Error("Unsafe backup key.");infraTree(v,depth+1,count);}
+}
+function infraValidateSnapshot(raw){
+ if(typeof raw!=="string"||raw.length>INFRA_MAX)throw Error("Snapshot exceeds the local backup size limit.");
+ let b;try{b=JSON.parse(raw);}catch{throw Error("Invalid snapshot JSON.");}
+ if(b?.kind!=="negotiation-lab-full"||b.version!==1||!b.values||Object.getPrototypeOf(b.values)!==Object.prototype||Object.keys(b.values).length!==INFRA_KEYS.length||INFRA_KEYS.some(k=>!Object.hasOwn(b.values,k)))throw Error("Unsupported full backup format.");
+ infraTree(b);
+ const main=b.values[INFRA_KEYS[0]];
+ if(!main||Object.getPrototypeOf(main)!==Object.prototype||!Array.isArray(main.runs)||main.runs.length>15000||!main.drills||typeof main.drills!=="object"||Array.isArray(main.drills)||!main.prep||typeof main.prep!=="object"||Array.isArray(main.prep))throw Error("Invalid core practice data.");
+ for(const k of ["researchProjects","meetingPlans","realJournal","dialogueCustom","carProjects"])if(Object.hasOwn(main,k)&&!Array.isArray(main[k]))throw Error("Invalid project list: "+k);
+ if(!Array.isArray(b.values[INFRA_KEYS[1]])||!Array.isArray(b.values[INFRA_KEYS[2]]))throw Error("Invalid notebook data.");
+ return b;
+}
+function infraCapture(storage,main){
+ const values={};for(const k of INFRA_KEYS){const raw=storage.getItem(k);values[k]=k===INFRA_KEYS[0]?main:raw===null?[]:JSON.parse(raw);}
+ const text=JSON.stringify({kind:"negotiation-lab-full",version:1,created:new Date().toISOString(),values});infraValidateSnapshot(text);return text;
+}
+function infraRestore(storage,snapshot){
+ const b=infraValidateSnapshot(snapshot);const before=Object.fromEntries(INFRA_KEYS.map(k=>[k,storage.getItem(k)]));
+ try{for(const k of INFRA_KEYS)storage.setItem(k,JSON.stringify(b.values[k]));}catch(e){for(const k of INFRA_KEYS){try{if(before[k]===null)storage.removeItem(k);else storage.setItem(k,before[k]);}catch{}}throw Error("Restore failed (possibly storage quota). Keep the encrypted backup and check local data.");}
+ return b.values[INFRA_KEYS[0]];
+}
+function infraB64(bytes){let s="";for(let i=0;i<bytes.length;i+=8192)s+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(s);}
+function infraUnB64(s){if(typeof s!=="string"||! /^[A-Za-z0-9+/]*={0,2}$/.test(s)||s.length%4!==0)throw Error("Invalid encrypted backup encoding.");return Uint8Array.from(atob(s),x=>x.charCodeAt(0));}
+function infraEnvelope(raw){
+ if(typeof raw!=="string"||raw.length>INFRA_MAX*5)throw Error("Encrypted backup is too large.");
+ let x;try{x=JSON.parse(raw);}catch{throw Error("Invalid encrypted backup JSON.");}
+ if(x?.kind!=="negotiation-lab-encrypted"||x.version!==1||x.kdf!=="PBKDF2-SHA256"||x.iterations!==600000||x.cipher!=="AES-256-GCM"||infraUnB64(x.salt).length!==16||infraUnB64(x.iv).length!==12||typeof x.data!=="string"||x.data.length<24)throw Error("Unsupported encrypted backup format.");
+ return x;
+}
+async function infraKey(pass,salt){
+ if(typeof pass!=="string"||pass.length<12||pass.length>256)throw Error("Use a passphrase of 12–256 characters; prefer several random words.");
+ const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(pass),"PBKDF2",false,["deriveKey"]);
+ return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:600000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+}
+async function infraEncrypt(snapshot,pass){
+ infraValidateSnapshot(snapshot);const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),key=await infraKey(pass,salt);
+ const cipher=await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:new TextEncoder().encode("Negotiation Lab backup v1")},key,new TextEncoder().encode(snapshot));
+ return JSON.stringify({kind:"negotiation-lab-encrypted",version:1,kdf:"PBKDF2-SHA256",iterations:600000,cipher:"AES-256-GCM",salt:infraB64(salt),iv:infraB64(iv),data:infraB64(new Uint8Array(cipher))});
+}
+async function infraDecrypt(raw,pass){
+ const x=infraEnvelope(raw),key=await infraKey(pass,infraUnB64(x.salt));let clear;
+ try{clear=await crypto.subtle.decrypt({name:"AES-GCM",iv:infraUnB64(x.iv),additionalData:new TextEncoder().encode("Negotiation Lab backup v1")},key,infraUnB64(x.data));}catch{throw Error("Could not decrypt: wrong passphrase or modified backup.");}
+ const text=new TextDecoder("utf-8",{fatal:true}).decode(clear);infraValidateSnapshot(text);return text;
+}
+function infraLock(storage,encrypted){
+ infraEnvelope(encrypted);if(storage.getItem(INFRA_VAULT_KEY)!==null)throw Error("A locked vault already exists. Unlock it first.");
+ const before=Object.fromEntries(INFRA_KEYS.map(k=>[k,storage.getItem(k)]));storage.setItem(INFRA_VAULT_KEY,encrypted);
+ try{if(storage.getItem(INFRA_VAULT_KEY)!==encrypted)throw Error("Vault verification failed.");for(const k of INFRA_KEYS)storage.removeItem(k);}catch{for(const k of INFRA_KEYS)try{if(before[k]!==null)storage.setItem(k,before[k]);}catch{}try{storage.removeItem(INFRA_VAULT_KEY);}catch{}throw Error("Lock failed. Keep your encrypted backup.");}
+}
+function infraUnlock(storage,clear,encrypted){
+ if(storage.getItem(INFRA_VAULT_KEY)!==encrypted)throw Error("Vault changed in another tab; reload.");
+ // Remove encrypted duplicate temporarily to reduce quota pressure. On failure restore the encrypted vault.
+ storage.removeItem(INFRA_VAULT_KEY);
+ try{return infraRestore(storage,clear);}catch(e){try{storage.setItem(INFRA_VAULT_KEY,encrypted);}catch{}throw e;}
+}
+function infraEndpoint(raw){
+ let u;try{u=new URL(String(raw).trim());}catch{throw Error("Enter the HTTPS sync Worker origin.");}
+ if(u.protocol!=="https:"||u.username||u.password||u.search||u.hash||u.pathname!=="/")throw Error("Use only the HTTPS Worker origin, without a path or credentials.");return u.origin+"/snapshot";
+}
+function infraToken(value){if(typeof value!=="string"||! /^[a-f0-9]{64}$/i.test(value))throw Error("Use the 64-character random sync access token configured on your Worker.");return value;}
+async function infraRemote(url,token,method,payload){
+ const endpoint=infraEndpoint(url),auth=infraToken(token);const r=await fetch(endpoint,{method,headers:{Authorization:"Bearer "+auth,...(payload?{"Content-Type":"application/json"}:{})},...(payload?{body:JSON.stringify(payload)}:{}),credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(15000)});
+ if(r.status===409)throw Error("Remote version changed. Check the remote snapshot again before replacing it.");if(!r.ok)throw Error("Sync request failed ("+r.status+").");const x=await r.json();if(!Number.isSafeInteger(x.version)||x.version<0)throw Error("Invalid sync response.");return x;
+}
+function infraVoiceControls(el,button,field,reply){
+ const box=el("div",undefined,"actions"),status=el("p");status.setAttribute("role","status");let recognition=null;
+ box.append(button("Read counterpart aloud",()=>{
+  if(typeof window==="undefined"||!window.speechSynthesis||!window.SpeechSynthesisUtterance)throw Error("Browser speech playback is unavailable.");
+  const voice=window.speechSynthesis.getVoices().find(v=>v.localService&&/^en(?:-|$)/i.test(v.lang));if(!voice)throw Error("No local English voice is ready. Enable a downloaded device voice or use text.");
+  window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(String(reply).slice(0,2000));utterance.voice=voice;utterance.rate=.95;window.speechSynthesis.speak(utterance);status.textContent="Playing a browser-reported local voice.";
+ }),button("Stop voice",()=>{recognition?.abort();recognition=null;window.speechSynthesis?.cancel();status.textContent="Stopped.";}),button("Dictate with on-device recognition",()=>{
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR)throw Error("Local browser dictation is unavailable; try your keyboard's dictation button.");
+  const r=new SR();if(!("processLocally" in r))throw Error("This browser cannot require on-device recognition. Use keyboard dictation or type.");
+  if(recognition)recognition.abort();window.speechSynthesis?.cancel();r.processLocally=true;r.lang="en-US";r.continuous=false;r.interimResults=false;recognition=r;
+  r.onresult=e=>{if(recognition!==r||!field.isConnected)return;let text="";for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)text+=" "+e.results[i][0].transcript;field.value=(field.value.trim()+" "+text.trim()).trim().slice(0,1200);status.textContent="Review the transcript before submitting.";};
+  r.onerror=()=>{status.textContent="Local recognition unavailable or language pack missing. No cloud fallback was requested.";};r.onend=()=>{if(recognition===r)recognition=null;};r.start();status.textContent="Listening locally if supported.";
+ }),status);return box;
+}
+function infraFallbackReply(text){return "Rule-based reply: "+String(text).slice(0,1200);}
+function infraAIPrompt(reply){return "Rewrite the following fictional negotiation counterpart reply in natural conversational English, keeping every factual detail, number, condition and uncertainty unchanged. Do not add new offers, personal facts or advice. Return only one concise reply. Text: "+JSON.stringify(String(reply).slice(0,1200));}
+function mountInfraAI(){
+ if(state)return;const {el,panel,status,out,button,select,mount}=fieldPanel("Optional on-device AI — natural phrasing lab","Free rule-based simulation remains authoritative. On supported browsers, explicitly enable the built-in local language model to paraphrase fictional counterpart replies. No API keys, remote inference, paid fallback or personal project data. Model download may use bandwidth and device storage. Generated language is untrusted and never changes the simulation or scores.");
+ const samples=simCases.map(x=>[x.id,x.openingLine]),pick=select("Fictional AI reply",samples);let session=null,calls=0,busy=false;const maxCalls=20;
+ const original=()=>simCases.find(x=>x.id===pick.value)?.openingLine||"";
+ panel.append(pick,button("Check local AI availability",()=>{const model=globalThis.LanguageModel;if(!model){status.textContent="Built-in local AI unavailable; rule-based mode works.";return;}model.availability().then(x=>status.textContent="Local model availability: "+x).catch(()=>status.textContent="Local model unavailable.");}),button("Enable local model",()=>{
+  if(busy||session)return;const model=globalThis.LanguageModel;if(!model){status.textContent="Local AI unavailable. Continue with rule-based mode.";return;}busy=true;status.textContent="Requesting the local browser model; a download may be required.";
+  // create directly in the user gesture; no remote fallback.
+  Promise.resolve(model.create()).then(s=>{session=s;calls=0;status.textContent="Local model enabled for this panel; maximum 20 requests."}).catch(()=>status.textContent="Could not enable local AI; use rule-based mode.").finally(()=>busy=false);
+ }),button("Try natural counterpart wording",()=>{
+  const reply=original();out.replaceChildren(el("p","Authoritative simulated reply: "+reply));if(!session||calls>=maxCalls||busy){out.append(el("p",infraFallbackReply(reply)));return;}busy=true;calls++;
+  const active=session;const timer=new AbortController();const timeout=setTimeout(()=>timer.abort(),15000);
+  Promise.resolve(active.prompt(infraAIPrompt(reply),{signal:timer.signal})).then(value=>{if(session!==active)return;out.append(el("p","Experimental AI paraphrase (verify against original): "+String(value).slice(0,1500)));status.textContent=calls+"/"+maxCalls+" requests used in this session."}).catch(()=>out.append(el("p",infraFallbackReply(reply)))).finally(()=>{clearTimeout(timeout);busy=false;});
+ }),button("Disable local AI",()=>{if(busy){status.textContent="Finish the current request first.";return;}try{session?.destroy();}catch{}session=null;status.textContent="Local AI disabled.";}),status,out);
+ mount();
+}
+function mountInfraPrivacy(){
+ if(state)return;const {el,panel,status,out,button,input,mount}=fieldPanel("Privacy, encrypted backup and device sync","Back up all saved practice, projects, journals, settings, active sessions and both notebooks. AES-256-GCM with a PBKDF2-SHA256 passphrase key. The encrypted file can be transferred between devices. While the app is unlocked, browser data remains plaintext. Lock explicitly when finished; close other tabs first. No password recovery.");
+ const [pw,pass]=input("Backup passphrase","password",256),[cw,confirmPass]=input("Confirm backup passphrase","password",256),[aw,area]=input("Encrypted full backup","textarea",INFRA_MAX*5);area.rows=5;
+ let verified=null,busy=false,remoteVersion=null,remoteIdentity=null,remoteBackup=null;
+ const task=fn=>()=>{if(busy){status.textContent="Another privacy operation is running.";return;}busy=true;Promise.resolve().then(fn).catch(e=>status.textContent=e.message||"Operation failed.").finally(()=>busy=false);};
+ const checkPass=()=>{if(pass.value!==confirmPass.value)throw Error("Passphrases do not match.");return pass.value;};
+ area.oninput=()=>{verified=null;};
+ const make=async()=>{const raw=infraCapture(localStorage,saved),enc=await infraEncrypt(raw,checkPass());await infraDecrypt(enc,pass.value);area.value=enc;verified=null;status.textContent="Encrypted snapshot created and verified. Download or transfer it privately.";return enc;};
+ const file=el("input");file.type="file";file.accept=".json,application/json";file.setAttribute("aria-label","Load encrypted backup file");file.onchange=()=>{const f=file.files?.[0];if(!f)return;if(f.size>INFRA_MAX*5){status.textContent="Encrypted file too large.";return;}f.text().then(t=>{infraEnvelope(t);area.value=t;verified=null;status.textContent="Encrypted file loaded. Validate with its passphrase."}).catch(e=>status.textContent=e.message);};
+ panel.append(pw,cw,button("Create encrypted full backup",task(make)),aw,file,button("Download encrypted backup",()=>{infraEnvelope(area.value);const blob=new Blob([area.value],{type:"application/json"}),url=URL.createObjectURL(blob),a=el("a");a.href=url;a.download="negotiation-lab-encrypted-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}),button("Validate encrypted backup",task(async()=>{const raw=area.value,clear=await infraDecrypt(raw,pass.value);if(area.value!==raw)throw Error("Backup changed; validate again.");const b=infraValidateSnapshot(clear);verified={raw,clear};status.textContent="Validated: "+b.values[INFRA_KEYS[0]].runs.length+" standard run records plus saved modules and notebooks. Restore replaces local data.";})),button("Restore validated full backup",task(async()=>{if(!verified||verified.raw!==area.value)throw Error("Validate the current backup first.");if(!confirm("Replace all current Negotiation Lab data with this snapshot? Export your current data first."))return;saved=infraRestore(localStorage,verified.clear);verified=null;render();})),button("Lock app and remove plaintext copies",task(async()=>{
+  if(!confirm("Close all other Negotiation Lab tabs first. Create an independent encrypted backup before locking. Losing your passphrase means losing access. Lock this device?"))return;
+  const enc=await make();infraLock(localStorage,enc);location.reload();
+ })),el("p","Manual device transfer: download an encrypted backup on one device, open this panel on the other, select the file, validate and restore. Snapshot replacement is not a merge."));
+ const remote=el("details",undefined,"panel");remote.append(el("summary","Optional encrypted cloud snapshot sync"),el("p","Requires your own deployed sync Worker and D1 database. Not preconfigured. Keep the Worker on the Free plan if avoiding costs; do not enable paid upgrades. Manual pull/push only, revision checks prevent silent overwrites. Remote receives ciphertext only; no automatic merge."));
+ const [uw,url]=input("Sync Worker HTTPS origin","url",250),[tw,token]=input("Sync access token","password",64);
+ const identity=()=>infraEndpoint(url.value)+"|"+infraToken(token.value);
+ const checkRemote=async()=>{const id=identity(),r=await infraRemote(url.value,token.value,"GET");if(identity()!==id)throw Error("Sync settings changed; check again.");if(r.backup!==null)infraEnvelope(r.backup);remoteVersion=r.version;remoteIdentity=id;remoteBackup=r.backup;status.textContent="Remote revision "+r.version+(r.backup?" · encrypted snapshot available":" · no snapshot yet");};
+ remote.append(uw,tw,button("Generate random sync token",()=>{token.value=Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,"0")).join("");status.textContent="Set this token as the SYNC_TOKEN Worker secret and retain it privately.";remoteVersion=null;}),button("Check remote revision",task(checkRemote)),button("Load remote encrypted backup",()=>{if(remoteIdentity!==identity()||!remoteBackup)throw Error("Check a configured remote revision first.");area.value=remoteBackup;verified=null;status.textContent="Encrypted remote snapshot loaded. Validate before replacing local data.";}),button("Push current encrypted snapshot",task(async()=>{if(remoteVersion===null||remoteIdentity!==identity())throw Error("Check remote revision first.");if(!confirm("Replace remote encrypted snapshot with current local data? Remote data is not merged."))return;const id=remoteIdentity,v=remoteVersion,enc=await make();if(enc.length>INFRA_SYNC_MAX)throw Error("Snapshot exceeds remote size limit. Use encrypted file transfer.");if(identity()!==id)throw Error("Sync settings changed.");const r=await infraRemote(url.value,token.value,"PUT",{expectedVersion:v,backup:enc});remoteVersion=r.version;remoteBackup=enc;status.textContent="Encrypted snapshot uploaded at revision "+r.version;})));
+ panel.append(remote,status,out);mount();
+}
+function infraLockedScreen(){
+ const root=$("main");root.replaceChildren();$("home").hidden=true;const el=(tag,text)=>{const x=document.createElement(tag);if(text!==undefined)x.textContent=text;return x;};const p=el("section");p.className="panel";const pass=el("input"),status=el("p"),button=el("button","Unlock local vault");pass.type="password";pass.autocomplete="current-password";pass.setAttribute("aria-label","Vault passphrase");status.setAttribute("role","status");
+ p.append(el("h1","Negotiation Lab is locked"),el("p","The saved app snapshot is encrypted. Enter your passphrase to restore local data. While unlocked the app uses plaintext local browser storage. No recovery if the passphrase is lost."),pass,button,status);
+ const exportButton=el("button","Download locked encrypted snapshot");exportButton.onclick=()=>{const raw=localStorage.getItem(INFRA_VAULT_KEY);if(!raw)return;const url=URL.createObjectURL(new Blob([raw],{type:"application/json"})),a=el("a");a.href=url;a.download="negotiation-lab-locked-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};p.append(exportButton);root.append(p);
+ button.onclick=async()=>{button.disabled=true;try{const enc=localStorage.getItem(INFRA_VAULT_KEY);if(!enc)throw Error("Locked vault missing; reload.");const clear=await infraDecrypt(enc,pass.value);infraUnlock(localStorage,clear,enc);location.reload();}catch(e){status.textContent=e.message;button.disabled=false;}};
+}
+function infraWorkspace(summary,id){
+ if(/^(Privacy, encrypted|Optional on-device AI|Notebook backup)/.test(summary))return "settings";
+ if(/^(Family Lab|Communication academy|Communication skill reports)/.test(summary))return "communication";
+ if(/^(Meeting Desk|Negotiation journal|Contract Lab)/.test(summary))return "real";
+ return homeGroup(summary,id);
+}
+function infraPanelSearch(items,query){const q=String(query||"").trim().toLowerCase();return items.filter(x=>!q||String(x.summary||"").toLowerCase().includes(q));}
+const renderInfraBase=render;render=function(){renderInfraBase();mountInfraPrivacy();mountInfraAI()};
+
 const renderOrganizedBase=render;render=function(){renderOrganizedBase();organizeHome()};
 function mountInstallGuide(){
  if(state)return;const root=$("main"),hero=root.querySelector(".hero");if(!hero)return;
@@ -5238,7 +5384,8 @@ function mountInstallGuide(){
 }
 
 const renderInstallBase=render;render=function(){renderInstallBase();mountInstallGuide()};
-$('home').onclick=home;render();
+$('home').onclick=home;if(localStorage.getItem(INFRA_VAULT_KEY)!==null)infraLockedScreen();else render();
+window.addEventListener('storage',e=>{if(e.key===INFRA_VAULT_KEY&&e.newValue!==null)location.reload();});
 if(window.isSecureContext&&"serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(()=>{});}
 
 </script></body></html>

@@ -1,0 +1,2 @@
+CREATE TABLE IF NOT EXISTS snapshots (id INTEGER PRIMARY KEY CHECK(id=1), version INTEGER NOT NULL DEFAULT 0, backup TEXT);
+INSERT OR IGNORE INTO snapshots(id, version, backup) VALUES (1,0,NULL);
