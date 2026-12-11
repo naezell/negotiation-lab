@@ -5150,14 +5150,17 @@ function masteryDaily(data,track,day,limit=5){
  const history=data.personalMastery||{},schedule=history.schedule||{},evidence=masteryEvidence(data);
  const rows=masteryBank.filter(x=>x.pool==="practice"&&(track==="mixed"||x.track===track)).map(x=>{const r=schedule[x.id],e=evidence[masteryKey(x)],reliable=e&&e.sessions>=2&&e.total>=3;
   return {x,r,rank:r&&r.due<=day?0:!r&&reliable&&e.score<85?1:!r?2:3,weak:reliable?e.score:100,seen:r?.attempts||0};});
- return rows.filter(x=>x.rank<3).sort((a,b)=>a.rank-b.rank||a.weak-b.weak||(a.r?.due||"").localeCompare(b.r?.due||"")||a.seen-b.seen||a.x.id.localeCompare(b.x.id)).slice(0,limit).map(x=>x.x.id);
+ const sorted=rows.filter(x=>x.rank<3).sort((a,b)=>a.rank-b.rank||a.weak-b.weak||(a.r?.due||"").localeCompare(b.r?.due||"")||a.seen-b.seen||a.x.id.localeCompare(b.x.id));
+ if(track!=="mixed")return sorted.slice(0,limit).map(x=>x.x.id);
+ const selected=[],counts={};while(sorted.length&&selected.length<limit){const bestRank=sorted[0].rank;const tier=sorted.filter(x=>x.rank===bestRank);const min=Math.min(...tier.map(x=>counts[x.x.track]||0));const index=sorted.findIndex(x=>x.rank===bestRank&&(counts[x.x.track]||0)===min);const [item]=sorted.splice(index,1);selected.push(item.x.id);counts[item.x.track]=(counts[item.x.track]||0)+1;}return selected;
 }
 function masteryAssessment(data,track){
  if(track!=="mixed"&&!Object.hasOwn(masteryTracks,track))throw Error("Choose an assessment track.");
  const used=new Set(data.personalMastery?.exposed||[]);
- return masteryBank.filter(x=>x.pool==="assessment"&&!used.has(x.id)&&(track==="mixed"||x.track===track)).slice(0,9).map(x=>x.id);
+ const candidates=masteryBank.filter(x=>x.pool==="assessment"&&!used.has(x.id)&&(track==="mixed"||x.track===track));
+ if(track!=="mixed")return candidates.slice(0,9).map(x=>x.id);const chosen=[];while(candidates.length&&chosen.length<9){for(const k of Object.keys(masteryTracks)){if(chosen.length>=9)break;const i=candidates.findIndex(x=>x.track===k);if(i>=0)chosen.push(candidates.splice(i,1)[0].id);}}return chosen;
 }
-function masteryStart(data,mode,track,day,id){
+function personalMasteryStart(data,mode,track,day,id){
  if(!["daily","assessment"].includes(mode))throw Error("Unknown session type.");
  const ids=mode==="daily"?masteryDaily(data,track,day):masteryAssessment(data,track);
  if(!ids.length)throw Error(mode==="daily"?"No due or new practice items in this track today. Choose another track or return when review is due.":"No unseen assessment items remain in this track.");
@@ -5197,7 +5200,8 @@ function mountPersonalMastery(){
   out.replaceChildren();if(!run)return;
   out.append(el("h3",run.mode==="daily"?"Daily practice":"Unseen assessment"),el("p",run.answers.length+" / "+run.ids.length+" decisions answered"));
   if(run.status==="complete"){
-   const correct=run.answers.filter(a=>a.correct).length;out.append(el("h3",correct+"/"+run.answers.length+" correct"),el("p","Decision accuracy only. Simulation skill grades remain separate."));
+   const correct=run.answers.filter(a=>a.correct).length;out.append(el("h3",correct+"/"+run.answers.length+" correct"),el("p","Decision accuracy only. Simulation skill grades remain separate."),el("h3","Skill breakdown for this session"));
+   const bySkill={};for(const a of run.answers){const x=masteryBank.find(z=>z.id===a.id),k=masteryKey(x),r=bySkill[k]||{track:x.track,skill:x.skill,correct:0,total:0};r.total++;r.correct+=Number(a.correct);bySkill[k]=r;}for(const r of Object.values(bySkill))out.append(el("p",masteryTracks[r.track]+" · "+masteryLabel(r.track,r.skill)+": "+r.correct+"/"+r.total+" correct · "+(r.total<3?"limited evidence":"practice accuracy")));
    for(const a of run.answers){const x=masteryBank.find(z=>z.id===a.id),l=masteryLessonFor(x.track,x.skill);const row=el("div",undefined,"panel");row.append(el("p",(a.correct?"Correct: ":"Review: ")+x.prompt),el("p","Best modeled response: "+x.options[x.key]),el("p",l.principle),el("p","Watch out: "+l.trap));out.append(row);}
    showOverview();return;
   }
@@ -5209,7 +5213,7 @@ function mountPersonalMastery(){
    if(run.mode==="daily"){const l=masteryLessonFor(x.track,x.skill),correct=choice===x.key;out.replaceChildren(el("h3",correct?"Constructive choice":"Review this decision"),el("p","Best modeled response: "+x.options[x.key]),el("p",l.principle),el("p","Watch out: "+l.trap),el("p","Next review: "+next.schedule[x.id].due),button("Continue daily practice",paint));}else paint();
   }));
  };
- const start=mode=>{if(saved.personalMastery?.active)throw Error("Resume or abandon the current session before starting another.");const day=masteryDay();if(mode==="daily"&&(saved.personalMastery?.records||[]).some(r=>r.mode==="daily"&&r.day===day))throw Error("Today's daily session is complete. Return tomorrow, or choose an unseen assessment.");run=masteryStart(saved,mode,pick.value,day,fieldId());store({...saved.personalMastery,preferred:pick.value,active:run,last:run});paint();};
+ const start=mode=>{if(saved.personalMastery?.active)throw Error("Resume or abandon the current session before starting another.");const day=masteryDay();if(mode==="daily"&&(saved.personalMastery?.records||[]).some(r=>r.mode==="daily"&&r.day===day))throw Error("Today's daily session is complete. Return tomorrow, or choose an unseen assessment.");run=personalMasteryStart(saved,mode,pick.value,day,fieldId());store({...saved.personalMastery,preferred:pick.value,active:run,last:run});paint();};
  panel.append(pick,overview,button("Start daily mastery session",()=>start("daily")),button("Start unseen mastery assessment",()=>start("assessment")),button("Resume mastery session",()=>{const m=saved.personalMastery||{};run=m.active||m.last;if(!run)throw Error("No saved mastery session.");pick.value=run.track;paint();}),button("Abandon unfinished mastery session",()=>{const m=saved.personalMastery||{};if(!m.active||!confirm("Abandon the session? Shown assessment items will remain exposed."))return;store({...m,active:null,last:null});run=null;out.replaceChildren();showOverview();}),button("Refresh mastery plan",showOverview),status,out);showOverview();mount();
 }
 function mountMasteryLibrary(){
