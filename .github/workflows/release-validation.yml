@@ -29,7 +29,7 @@ jobs:
         run: node scripts/build-audio.mjs
       - uses: actions/upload-artifact@v4
         with:
-          name: negotiation-lab-v061-pwa
+          name: negotiation-lab-v062-pwa
           path: dist/
           retention-days: 7
       - name: Browser smoke check
