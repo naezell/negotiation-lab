@@ -5,7 +5,7 @@ Independent fictional negotiation training game inspired by tactical empathy and
 ## Run locally
 Open index.html in a modern browser or use a static server. No dependencies, API keys, subscriptions or external inference calls. Progress is saved in the current browser.
 
-## v0.51 — feature branch
+## v0.52 — feature branch
 - 82 authored buyer missions, five personalities, 12 technique drills, replay, career progression and custom rehearsals.
 - Adaptive recommendations, structured preparation worksheet and bargaining trainer.
 - Optional browser read-aloud and microphone dictation with manual review before sending; keyboard dictation fallback. Browser providers may process speech externally. Use voice while stationary; avoid confidential material.
@@ -103,6 +103,11 @@ Run `node scripts/build-pwa.mjs` with Node 20+ and serve or publish only the res
 - Real negotiation research projects: up to 20 saved briefs, public search links, 25 source records per project, review flags, verified/user-reviewed claims separated from hypotheses, copyable brief and repeatable fictional financial buyer rehearsal across five styles. No automated internet research or extraction; source review is user-attested. Mock hidden incentives are fictional. Numeric rehearsal settings must be entered each launch. Journal and projects are not in the existing notebook backup.
 - Sixteen original family practice scenarios (eight teens, eight spouses): draft an opening response, inspect language cues, learn a possible underlying concern, choose a collaborative next step and save a reflection. No real family profiles, manipulation, outcome prediction, or relationship score. Family material informed by CDC teen independence (https://www.cdc.gov/parenting-teens/tips-encouraging-independence/), AAP teen communication (https://www.healthychildren.org/English/family-life/family-dynamics/communication-discipline/Pages/how-to-communicate-with-a-teenager.aspx), and Gottman conflict management (https://www.gottman.com/blog/manage-conflict-the-six-skills/). Business preparation follows interest/alternative/criteria distinctions in Harvard PON (https://www.pon.harvard.edu/daily/negotiation-skills-daily/negotiation-preparation-checklist/). Original exercises; no clinical claims. All practice and persistence are local and no paid inference is used.
 - v0.50 CI and Chrome smoke workflow passed (48705421527 and 48705410791). v0.51 regression checks added; CI pending. Family, objection and chess UI not independently device-tested.
+
+
+## Research project rehearsals and integration tests (v0.52)
+- Buyer rehearsal price/style settings persist with each project, and completed standard buyer rehearsals retain counterpart style for project history. Public research prompt can be copied to an external research assistant; it does not automatically transmit project data. Nonfinancial custom rehearsal authoring accepts three user-supplied hypothetical constraints, two feasible resolutions and one boundary-violating resolution. The existing free-text conflict engine handles discovery, proposal, verification and agreement; active rehearsals are stored per project. No model of actual family members or counterpart predictions. Project and journal storage is still local and unencrypted.
+- v0.51 release and headless Chrome workflows passed (48706730602, 48706726426). v0.52 adds dedicated project logic and mock DOM tests for family, committee, adaptive objection, journal and research workflows. New CI result pending.
 
 ## Testing
 Run `node scripts/check-release.mjs` to run all test scripts and build/check the static PWA package. The combined release command and Chrome smoke check passed in GitHub Actions for v0.31; v0.34 also passed; v0.37 also passed; v0.40 also passed; v0.43 also passed; v0.46 also passed; latest v0.49 CI result not yet verified.
