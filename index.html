@@ -4503,7 +4503,7 @@ function customConversationSpec(project,raw){
  const facts=[0,1,2].map(i=>{
   const topic=fieldText(raw["topic"+i],100),reply=fieldText(raw["concern"+i],500);
   if(!topic||!reply)throw Error("Enter three hypothetical concerns and their discovery topics.");
-  const keywords=topic.split(",").map(x=>x.trim()).filter(Boolean).slice(0,6).map(x=>x.replace(/[.*+?^$(){}|[\]\\]/g,"\\function mountResearchAcademy(){"));
+  const keywords=topic.split(",").map(x=>x.trim()).filter(Boolean).slice(0,6).map(x=>x.replace(/[.*+?^$(){}|[\]\\]/g,ch=>"\\"+ch));
   if(!keywords.length)throw Error("Provide a discovery keyword for each concern.");
   return ["concern-"+i,keywords.join("|"),"Fictional assumption: "+reply];
  });
