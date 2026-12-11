@@ -5,7 +5,7 @@ Independent fictional negotiation training game inspired by tactical empathy and
 ## Run locally
 Open index.html in a modern browser or use a static server. No dependencies, API keys, subscriptions or external inference calls. Progress is saved in the current browser.
 
-## v0.52 — feature branch
+## v0.53 — feature branch
 - 82 authored buyer missions, five personalities, 12 technique drills, replay, career progression and custom rehearsals.
 - Adaptive recommendations, structured preparation worksheet and bargaining trainer.
 - Optional browser read-aloud and microphone dictation with manual review before sending; keyboard dictation fallback. Browser providers may process speech externally. Use voice while stationary; avoid confidential material.
@@ -108,6 +108,14 @@ Run `node scripts/build-pwa.mjs` with Node 20+ and serve or publish only the res
 ## Research project rehearsals and integration tests (v0.52)
 - Buyer rehearsal price/style settings persist with each project, and completed standard buyer rehearsals retain counterpart style for project history. Public research prompt can be copied to an external research assistant; it does not automatically transmit project data. Nonfinancial custom rehearsal authoring accepts three user-supplied hypothetical constraints, two feasible resolutions and one boundary-violating resolution. The existing free-text conflict engine handles discovery, proposal, verification and agreement; active rehearsals are stored per project. No model of actual family members or counterpart predictions. Project and journal storage is still local and unencrypted.
 - v0.51 release and headless Chrome workflows passed (48706730602, 48706726426). v0.52 adds dedicated project logic and mock DOM tests for family, committee, adaptive objection, journal and research workflows. New CI result pending.
+
+
+## Real-world negotiation command center (v0.53)
+- Existing saved research projects now support categorized public search links, optional explicit Wikipedia background lookup through the documented anonymous MediaWiki Action API (https://www.mediawiki.org/wiki/API:Cross-site_requests), and manual addition of unverified source leads. SEC EDGAR official search link included; no automated verified market pricing or paid inference. Live browser API requests not yet verified.
+- Local-only sanitized plain text document review with eight topic groups, original line references and questions for review. No PDF/DOCX parsing, legal interpretation or raw document persistence. Absence of keywords is not evidence of absence.
+- Saved fictional counterpart profile separates self-reported observations from hypotheses and test questions. Strategy generator provides authority/alternative gaps, opening, discovery, conditional trades and evidence-separated copyable meeting card. Optional simulated bargaining ladder is based only on entered target, not market pricing.
+- Three automatically selected fictional buyer styles using saved project numbers, launch and per-style retained history. Existing nonfinancial custom rehearsal editor remains available. Corrected project IDs so first-run buyer history and nonfinancial session link to the saved project.
+- Up to 40 meeting rounds per project with factual notes, proposed terms, confirmed commitments, unresolved issues, next actions and follow-up dates, due list, completion and rule-based post-meeting review. Local unencrypted data only; no real meeting recording, notification, cloud sync or full backup. v0.52 CI passed (48707071122, 48707067603); v0.53 adds logic regression tests, latest CI pending.
 
 ## Testing
 Run `node scripts/check-release.mjs` to run all test scripts and build/check the static PWA package. The combined release command and Chrome smoke check passed in GitHub Actions for v0.31; v0.34 also passed; v0.37 also passed; v0.40 also passed; v0.43 also passed; v0.46 also passed; latest v0.49 CI result not yet verified.

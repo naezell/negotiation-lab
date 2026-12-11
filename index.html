@@ -4526,18 +4526,18 @@ function mountResearchAcademy(){
  const refresh=()=>{pick.replaceChildren();const blank=el("option","New project");blank.value="";pick.append(blank);for(const p of fieldRows("researchProjects")){const o=el("option",p.title);o.value=p.id;pick.append(o);}pick.value=current||"";};
  const sourceList=el("div");const showSources=()=>{sourceList.replaceChildren();for(const [i,s] of sources.entries()){const line=el("p",(s.verified?"User-reviewed: ":"Unverified: ")+s.claim+" · "+(s.date||"date unknown")+" ");const a=el("a","Open source");a.href=s.url;a.target="_blank";a.rel="noopener noreferrer";line.append(a,button("Remove source",()=>{sources=sources.filter((_,j)=>j!==i);showSources();}));sourceList.append(line);}};
  const raw=()=>Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v.value]));const project=()=>({...researchRecord(raw(),current||fieldId()),sources:[...sources],buyer:{opening:opening.value,target:target.value,limit:limit.value,style:style.value},conversation:Object.fromEntries(Object.entries(mockFields).map(([k,v])=>[k,v.value]))});
- const save=()=>{const p=project(),old=fieldRows("researchProjects");if(!current&&old.length>=20)throw Error("Maximum 20 projects; delete an old one first.");fieldWrite("researchProjects",[p,...old.filter(x=>x.id!==p.id)]);current=p.id;refresh();status.textContent="Project saved locally.";return p;};
+ const save=(draft)=>{const p=draft||project(),old=fieldRows("researchProjects");if(!current&&old.length>=20)throw Error("Maximum 20 projects; delete an old one first.");fieldWrite("researchProjects",[p,...old.filter(x=>x.id!==p.id)]);current=p.id;refresh();status.textContent="Project saved locally.";return p;};
  const [uw,url]=input("Source URL","url"),[cw,claim]=input("Claim or observation"),[dw,date]=input("Source date","date"),reviewed=el("input");reviewed.type="checkbox";const rl=el("label","I reviewed this source and checked relevance");rl.append(reviewed);
  const links=[["Search public web","https://www.google.com/search?q="],["Search company filings","https://www.google.com/search?q=site%3Asec.gov%20"],["Search public salary / market benchmarks","https://www.google.com/search?q="]];
  const linkBox=el("div");for(const [label,prefix] of links){linkBox.append(button(label,()=>{const q=fieldText(fields.query.value,400);if(!q)throw Error("Enter a nonconfidential public search query.");const query=label.includes("benchmarks")?q+" market benchmark":q;window.open(prefix+encodeURIComponent(query),"_blank","noopener,noreferrer");}));}
- panel.append(button("Load selected project",()=>{if(!confirm("Replace unsaved form changes?"))return;current=pick.value||null;const p=fieldRows("researchProjects").find(x=>x.id===current);for(const [k,x] of Object.entries(fields))x.value=p?.[k]||"";sources=[...(p?.sources||[])];opening.value=p?.buyer?.opening||"";target.value=p?.buyer?.target||"";limit.value=p?.buyer?.limit||"";style.value=p?.buyer?.style||"balanced";for(const [k,v] of Object.entries(mockFields))v.value=p?.conversation?.[k]||"";mockOut.replaceChildren();showSources();}),linkBox,uw,cw,dw,rl,button("Add source to research log",()=>{if(sources.length>=25)throw Error("Maximum 25 sources.");sources.push(researchSource(url.value,claim.value,date.value,reviewed.checked));url.value=claim.value=date.value="";reviewed.checked=false;showSources();}),sourceList,button("Save research project",save),button("Delete selected project",()=>{if(!current||!confirm("Delete this local research project?"))return;fieldWrite("researchProjects",fieldRows("researchProjects").filter(x=>x.id!==current));if(saved.projectMock?.["project-"+current]){const next={...saved.projectMock};delete next["project-"+current];fieldWrite("projectMock",next);}current=null;sources=[];for(const x of [...Object.values(fields),...Object.values(mockFields),opening,target,limit])x.value="";style.value="balanced";mockOut.replaceChildren();refresh();showSources();}),button("Generate preparation brief",()=>{brief.value=researchBrief(project());}));
+ panel.append(button("Load selected project",()=>{if(!confirm("Replace unsaved form changes?"))return;current=pick.value||null;const p=fieldRows("researchProjects").find(x=>x.id===current);for(const [k,x] of Object.entries(fields))x.value=p?.[k]||"";sources=[...(p?.sources||[])];opening.value=p?.buyer?.opening||"";target.value=p?.buyer?.target||"";limit.value=p?.buyer?.limit||"";style.value=p?.buyer?.style||"balanced";for(const [k,v] of Object.entries(mockFields))v.value=p?.conversation?.[k]||"";mockOut.replaceChildren();showSources();}),linkBox,uw,cw,dw,rl,button("Add source to research log",()=>{if(sources.length>=25)throw Error("Maximum 25 sources.");sources.push(researchSource(url.value,claim.value,date.value,reviewed.checked));url.value=claim.value=date.value="";reviewed.checked=false;showSources();}),sourceList,button("Save research project",save),button("Delete selected project",()=>{if(!current||!confirm("Delete this local research project?"))return;fieldWrite("researchProjects",fieldRows("researchProjects").filter(x=>x.id!==current));if(saved.commandCenter?.[current]){const next={...saved.commandCenter};delete next[current];fieldWrite("commandCenter",next);}if(saved.projectMock?.["project-"+current]){const next={...saved.projectMock};delete next["project-"+current];fieldWrite("projectMock",next);}current=null;sources=[];for(const x of [...Object.values(fields),...Object.values(mockFields),opening,target,limit])x.value="";style.value="balanced";mockOut.replaceChildren();refresh();showSources();}),button("Generate preparation brief",()=>{brief.value=researchBrief(project());}));
  const [bw,brief]=input("Generated research brief");brief.readOnly=true;brief.rows=8;panel.append(bw,button("Copy brief",()=>{if(!brief.value)throw Error("Generate the brief first.");navigator.clipboard.writeText(brief.value).then(()=>status.textContent="Brief copied.").catch(()=>status.textContent="Select and copy the text manually.");}));
  const [pw,promptArea]=input("Public research assistant prompt");promptArea.rows=6;promptArea.readOnly=true;panel.append(button("Create public research prompt",()=>{promptArea.value=publicResearchPrompt(researchRecord(raw(),current||"draft"));}),pw,button("Copy research prompt",()=>{if(!promptArea.value)throw Error("Create the research prompt first.");navigator.clipboard.writeText(promptArea.value).then(()=>status.textContent="Research prompt copied; paste into your preferred research assistant.").catch(()=>status.textContent="Select and copy the prompt manually.");}));
  const [ow,opening]=input("Fictional opening price ($)","number"),[tw,target]=input("Your target price ($)","number"),[lw,limit]=input("Your approved maximum ($)","number"),style=select("Mock counterpart style",Object.entries(personalities).map(([k,v])=>[k,v.label]));
  panel.append(el("h3","Create a repeatable buyer rehearsal"),el("p","Run the same financial buyer project against five different styles; case incentives and hidden facts are invented, not inferred from research. Settings are saved with the project."),ow,tw,lw,style,button("Launch project mock session",()=>{
   if(saved.active&&!confirm("Replace the current unfinished standard negotiation?"))return;
   const p=project(),custom=makeRehearsal({title:p.title,brief:(p.goal+" | Your authority: "+p.authority+" | Verified source notes: "+p.sources.filter(s=>s.verified).map(s=>s.claim).join("; ")+" | Hypotheses only: "+p.hypotheses).slice(0,800),role:p.counterpart||"Counterpart",trade:p.trades||"Explore conditional terms",walk:p.alternative||"Do not exceed approved authority",opening:Number(opening.value),target:Number(target.value),limit:Number(limit.value)},"research-"+p.id+"-"+fieldId());
-  save();c=custom;personality=style.value;state=createState(c,personality);undo=[];mode="campaign";saveActive();render();
+  save(p);c=custom;personality=style.value;state=createState(c,personality);undo=[];mode="campaign";saveActive();render();
  }));
  const mockFields={},mockOut=el("div"),mockBox=el("details",undefined,"panel");
  mockBox.append(el("summary","Nonfinancial rehearsal — build a conversation"),el("p","Enter three hypothetical constraints to test, two plans that meet your stated boundaries, and one plan that does not. These are your fictional training assumptions, not verified facts about the person. Discovery keywords can be comma-separated."));
@@ -4555,7 +4555,7 @@ function mountResearchAcademy(){
  mockBox.append(button("Start nonfinancial project rehearsal",()=>{
   const draft=project(),spec=customConversationSpec(draft,draft.conversation);
   if(saved.projectMock?.[spec.id]?.run?.status==="active"&&!confirm("Replace the existing mock conversation for this project?"))return;
-  const p=save();spec.id="project-"+p.id;const run=resolutionStart(spec);fieldWrite("projectMock",{...(saved.projectMock||{}),[spec.id]:{spec,run}});renderMock(spec,run);
+  const p=save(draft);spec.id="project-"+p.id;const run=resolutionStart(spec);fieldWrite("projectMock",{...(saved.projectMock||{}),[spec.id]:{spec,run}});renderMock(spec,run);
  }),button("Resume nonfinancial project rehearsal",()=>{const rec=saved.projectMock?.["project-"+current];if(!rec)throw Error("Load a project with a saved mock conversation first.");renderMock(rec.spec,rec.run);}),mockOut);
  panel.append(mockBox,el("h3","Project practice history"),button("Show completed buyer rehearsals",()=>{if(!current)throw Error("Save or load a project first.");const records=(saved.runs||[]).filter(r=>r.id.startsWith("research-"+current+"-"));out.replaceChildren(el("p",records.length+" retained completed buyer rehearsals"));for(const r of records.slice(0,20))out.append(el("p",r.date.slice(0,10)+" · "+(r.personality||"style not recorded")+" · "+r.status+" · "+r.score+"/100"));}),status,out);refresh();mount();
 }
@@ -4570,6 +4570,155 @@ function mountJournalAcademy(){
  panel.append(button("Load journal entry",()=>{if(confirm("Replace unsaved changes?"))load();}),button("Save journal entry",()=>{const old=fieldRows("realJournal");if(!current&&old.length>=100)throw Error("Maximum 100 entries; delete an old one first.");const x=journalRecord(Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v.value])),current||fieldId());fieldWrite("realJournal",[x,...old.filter(y=>y.id!==x.id)]);current=x.id;refresh();status.textContent="Journal saved locally.";}),button("Delete journal entry",()=>{if(!current||!confirm("Delete this journal entry?"))return;fieldWrite("realJournal",fieldRows("realJournal").filter(x=>x.id!==current));current=null;refresh();load();}),button("Export journal JSON",()=>{const txt=JSON.stringify(fieldRows("realJournal"),null,2);const area=el("textarea");area.readOnly=true;area.rows=8;area.value=txt;area.setAttribute("aria-label","Private journal export");out.replaceChildren(area,el("p","Plaintext export: copy and store privately."));}),status,out);refresh();mount();
 }
 const renderFieldAcademyBase=render;render=function(){renderFieldAcademyBase();if(!state){mountFamilyAcademy();mountStakeholderAcademy();mountObjectionAcademy();mountChessAcademy();mountResearchAcademy();mountJournalAcademy();}};
+
+
+/* Real-world command center: public discovery, local analysis and rehearsals. */
+const deskClauseRules=[
+ ["Price and fees",/\b(price|pricing|fees?|charges?|surcharge|minimum spend|invoice|payment)\b/i,"Confirm complete price, billing units, one-time fees and payment timing."],
+ ["Renewal and escalators",/\b(auto.?renew|renewal|escalat|increase|uplift|indexation|cpi)\w*/i,"Check renewal dates, notice windows and the basis/cap for increases."],
+ ["Exit and lock-in",/\b(terminat|cancell|non.?cancel|early exit|minimum term|transition|portability)\w*/i,"Confirm termination rights, notice, exit fees and transition assistance."],
+ ["Scope and acceptance",/\b(scope|deliverable|acceptance|milestone|change order|exclusion)\w*/i,"Compare scope, acceptance criteria, exclusions and change-order process."],
+ ["Service and remedies",/\b(sla|service level|availability|uptime|response time|service credit|remed|support)\w*/i,"Clarify measurable service, reporting and remedies for missed obligations."],
+ ["Security and data",/\b(security|privacy|data retention|data ownership|subprocessor|breach|audit)\w*/i,"Review security, privacy, data rights and required internal approvals."],
+ ["Risk allocation",/\b(liability|indemnif|warrant|insurance|limitation of liability)\w*/i,"Flag risk allocation for qualified legal review; do not assume terms are enforceable."],
+ ["Pressure and approval",/\b(expir|deadline|subject to approval|final offer|limited time|binding)\w*/i,"Verify the actual deadline, decision authority and whether the commitment is binding."]
+];
+function deskReviewDocument(raw){
+ const text=String(raw??"");if(!text.trim())throw Error("Paste or load readable, sanitized document text.");
+ if(text.length>120000)throw Error("Maximum 120,000 characters; review long documents in sections.");
+ const lines=text.split(/\r?\n/).flatMap((line,i)=>{const chunks=line.match(/.{1,1000}(?:\s|$)|.{1,1000}/g)||[];return chunks.map(chunk=>({line:i+1,text:chunk.trim()}));}).filter(x=>x.text);
+ const findings=[];for(const [category,pattern,question] of deskClauseRules){const matches=lines.filter(x=>pattern.test(x.text));if(matches.length)findings.push({category,question,count:matches.length,excerpts:matches.slice(0,5).map(x=>({line:x.line,text:x.text.slice(0,500)}))});}
+ return {lines:text.split(/\r?\n/).length,findings,missing:deskClauseRules.filter(([k])=>!findings.some(x=>x.category===k)).map(([k])=>k)};
+}
+const deskResearchKinds=[["company","Company and public financial disclosures"],["product","Product scope, service and support"],["competitors","Comparable competitors and alternatives"],["pricing","Market pricing and published fees"],["risk","Public risks and implementation constraints"]];
+function deskResearchLinks(query,kind){
+ const q=fieldText(query,250);if(!q||!deskResearchKinds.some(x=>x[0]===kind))throw Error("Enter a public search topic and research category.");
+ const suffix={company:" company investor relations annual report",product:" official product specifications support terms",competitors:" comparable alternatives competitors",pricing:" public pricing list price benchmark",risk:" official security compliance service terms"}[kind];
+ return [{title:"Public web — "+deskResearchKinds.find(x=>x[0]===kind)[1],url:"https://www.google.com/search?q="+encodeURIComponent(q+suffix)},{title:"Official SEC EDGAR filings (public companies)",url:"https://www.sec.gov/edgar/search/"},{title:"Independent background search (Wikipedia)",url:"https://en.wikipedia.org/w/index.php?search="+encodeURIComponent(q)}];
+}
+function deskWikiURL(query){
+ const q=fieldText(query,250);if(!q)throw Error("Enter a public company or product name.");
+ const u=new URL("https://en.wikipedia.org/w/api.php");for(const [k,v] of Object.entries({action:"query",list:"search",srsearch:q,srlimit:"5",srprop:"timestamp",format:"json",origin:"*"}))u.searchParams.set(k,v);return u.href;
+}
+function deskWikiResults(payload){
+ if(!Array.isArray(payload?.query?.search))throw Error("No usable public background response.");
+ return payload.query.search.slice(0,5).filter(x=>typeof x.title==="string"&&Number.isSafeInteger(x.pageid)&&x.pageid>0).map(x=>({title:fieldText(x.title,200),url:"https://en.wikipedia.org/?curid="+x.pageid,date:typeof x.timestamp==="string"?x.timestamp.slice(0,10):"",claim:"Background lead: "+fieldText(x.title,200)+" — read and verify against primary sources.",verified:false}));
+}
+const deskStyles=[["analytical","Evidence-focused"],["assertive","Deadline / price pressure"],["guarded","Skeptical / approval constraints"],["accommodating","Relationship-focused"],["balanced","Pragmatic"]];
+function deskProfile(raw){
+ const x={style:fieldText(raw.style,40),observed:fieldText(raw.observed,1200),hypothesis:fieldText(raw.hypothesis,1200),test:fieldText(raw.test,1200)};
+ if(!deskStyles.some(p=>p[0]===x.style))throw Error("Choose a fictional counterpart style.");
+ return x;
+}
+function deskBuyerInput(p){
+ const b=p.buyer||{},n={opening:Number(b.opening),target:Number(b.target),limit:Number(b.limit)};
+ if(![n.opening,n.target,n.limit].every(x=>Number.isSafeInteger(x)&&x>=100&&x<=1000000000)||!(n.target<=n.limit&&n.limit<n.opening))throw Error("Save valid buyer settings in the research project first: target ≤ maximum < fictional opening.");
+ return n;
+}
+function deskStrategy(p,d={}){
+ const profile=d.profile||{},reviewed=(p.sources||[]).filter(x=>x.verified),unverified=(p.sources||[]).filter(x=>!x.verified);
+ const checks=[];if(!p.authority)checks.push("Set a real approval boundary.");if(!p.alternative)checks.push("Verify a viable alternative.");if(!reviewed.length)checks.push("No user-reviewed sources yet.");if(!p.questions)checks.push("Prepare discovery questions.");if(!p.trades)checks.push("Define reciprocal trades and implementation checks.");
+ let ladder=null;try{const b=deskBuyerInput(p);ladder=ackermanPlan(b.target).map(x=>x.amount).filter(x=>x<=b.limit);}catch{}
+ return {opening:"I'd like to understand your constraints and see whether we can find an arrangement that meets both sides' requirements. My goal is: "+p.goal,
+ questions:[...String(p.questions||"").split(/\n+/).map(x=>x.trim()).filter(Boolean).slice(0,8),"What is driving the proposal and which terms are flexible?","Who needs to approve the complete package?","How will we document and verify delivery?",...(profile.test?[profile.test]:[])],
+ authority:p.authority||"NOT ESTABLISHED — do not commit",alternative:p.alternative||"NOT VERIFIED — explore alternatives",trades:p.trades||"No trades prepared; ask what can change in exchange.",walk:"Do not commit beyond recorded authority or without required approvals. If the alternative is not feasible, pause and reassess.",
+ evidence:reviewed.map(s=>s.claim+" | "+s.url+" | "+(s.date||"date unknown")),unknowns:[...unverified.map(s=>s.claim),...(p.hypotheses?[p.hypotheses]:[]),...(profile.hypothesis?[profile.hypothesis]:[])],observed:profile.observed||"No observations entered",ladder,checks};
+}
+function deskStrategyText(p,d={}){
+ const s=deskStrategy(p,d);return ["MEETING CARD — "+p.title,"Opening: "+s.opening,"Boundary: "+s.authority,"Alternative: "+s.alternative,"Conditional trades: "+s.trades,"Pause / exit: "+s.walk,"Questions:",...s.questions.map(x=>"- "+x),"User-reviewed evidence:",...s.evidence.map(x=>"- "+x),"Self-reported observations (not verified): "+s.observed,"Unverified leads / hypotheses:",...s.unknowns.map(x=>"- "+x),...(s.ladder?["Optional fictional price practice ladder: "+s.ladder.map(x=>"$"+x.toLocaleString("en-US")).join(" → ")+"; not market-derived or an instruction to concede."]:[]),"Readiness gaps:",...s.checks.map(x=>"- "+x)].join("\n");
+}
+const deskRoundFields=[["date","Meeting date"],["title","Meeting / round name"],["facts","What was actually said or observed"],["proposal","Their proposal or current terms"],["commitments","Confirmed commitments and approvals"],["open","Unresolved questions / risks"],["next","Next action"],["due","Follow-up date"]];
+function deskDate(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;const t=new Date(s+"T00:00:00Z");return Number.isFinite(t.valueOf())&&t.toISOString().slice(0,10)===s;}
+function deskRound(raw,id){
+ const x=Object.fromEntries(deskRoundFields.map(([k])=>[k,fieldText(raw[k],k==="title"?100:1200)]));
+ if(!x.title||!deskDate(x.date)||!x.facts)throw Error("Enter a round name, valid meeting date and factual notes.");
+ if(x.due&&(!deskDate(x.due)||x.due<x.date))throw Error("Follow-up date must be valid and no earlier than the meeting.");
+ return {id,...x};
+}
+function deskTimeline(rounds,today){
+ const sorted=[...rounds].sort((a,b)=>b.date.localeCompare(a.date)||String(b.id).localeCompare(String(a.id)));
+ return {rounds:sorted,due:sorted.filter(x=>x.due&&x.due<=today&&x.next&&!x.done),open:sorted.filter(x=>x.open&&!x.done),latest:sorted[0]||null};
+}
+function deskRoundReview(r,p){
+ const prompts=[];if(!r.commitments)prompts.push("No confirmed commitments recorded. Ask for written terms and authority.");if(r.open)prompts.push("Resolve these recorded questions before committing: "+r.open);if(!r.next)prompts.push("Set a specific next action and owner.");if(r.proposal&&!p.authority)prompts.push("Compare the proposal with your approval boundary; no limit has been recorded.");
+ return ["Meeting: "+r.title+" ("+r.date+")","Actual observations: "+r.facts,"Current proposal: "+(r.proposal||"Not recorded"),"Confirmed commitments (user recorded): "+(r.commitments||"None recorded"),"Open issues: "+(r.open||"None recorded — verify"),"Next: "+(r.next||"Not scheduled"),...prompts,"Suggested next opening: Last time we discussed the proposal and open questions. What has changed, and what can we confirm today?"].join("\n");
+}
+function deskMockCase(p,style,id){
+ const n=deskBuyerInput(p);if(!deskStyles.some(x=>x[0]===style))throw Error("Choose a valid fictional counterpart style.");
+ const reviewed=(p.sources||[]).filter(s=>s.verified).map(s=>s.claim).join("; ");
+ return makeRehearsal({title:p.title,brief:("Goal: "+p.goal+" | Boundary: "+(p.authority||"Confirm approval")+" | User-reviewed context: "+reviewed).slice(0,800),role:p.counterpart||"Simulated counterpart",trade:p.trades||"Explore conditional terms",walk:p.alternative||"Pause before exceeding authority",...n},id);
+}
+function mountCommandCenter(){
+ if(state)return;
+ const {el,panel,status,out,button,input,select,mount}=fieldPanel("Meeting Desk — negotiation command center","Select a saved research project. Review documents locally, discover public background, prepare a strategy, rehearse three fictional styles, carry a meeting card and track multiple rounds. No paid API or automatic transmission of documents. Local storage is unencrypted; do not enter confidential information.");
+ const projects=fieldRows("researchProjects");
+ const pick=select("Command center project",projects.map(p=>[p.id,p.title]));panel.append(pick);
+ const workspace=el("div");panel.append(status,workspace,out);
+ let p=null,data=null;
+ const store=next=>{if(!p)throw Error("Load a saved project.");fieldWrite("commandCenter",{...(saved.commandCenter||{}),[p.id]:next});data=next;};
+ const link=(title,url)=>{const a=el("a",title);a.href=url;a.target="_blank";a.rel="noopener noreferrer";return a;};
+ const section=(title,note)=>{const x=el("details",undefined,"panel");x.append(el("summary",title),el("p",note));workspace.append(x);return x;};
+ const load=()=>{
+  p=fieldRows("researchProjects").find(x=>x.id===pick.value);if(!p)throw Error("Create and save a project in Meeting Desk — research to mock sessions first.");
+  data=saved.commandCenter?.[p.id]||{profile:{style:"analytical",observed:"",hypothesis:"",test:""},rounds:[]};
+  workspace.replaceChildren(el("h3",p.title),el("p",p.goal));
+  const research=section("1. Public research and source discovery","Only the public search text you explicitly enter is sent to a search provider. Wikipedia provides background leads, not authoritative pricing or verified intelligence; confirm with primary sources.");
+  const [qw,query]=input("Public research topic","text",250),kind=select("Research category",deskResearchKinds);query.value=p.query||"";const researchResults=el("div");
+  research.append(qw,kind,button("Build targeted research links",()=>{researchResults.replaceChildren();for(const x of deskResearchLinks(query.value,kind.value))researchResults.append(el("p"),link(x.title,x.url));}),button("Look up public background",()=>{
+   const url=deskWikiURL(query.value);if(!confirm("Send only this public search topic to Wikipedia?"))return;
+   researchResults.replaceChildren(el("p","Retrieving background leads…"));
+   const current=p.id;
+   fetch(url,{credentials:"omit",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(12000)}).then(r=>{if(!r.ok)throw Error("Public lookup unavailable");return r.json();}).then(json=>{
+    if(p?.id!==current)return;const rows=deskWikiResults(json);researchResults.replaceChildren(el("p",rows.length?rows.length+" unverified leads":"No matching pages."));
+    for(const row of rows){const block=el("div",undefined,"panel");block.append(link(row.title,row.url),el("p","Page updated: "+(row.date||"unknown")),button("Add unverified lead: "+row.title,()=>{
+     const old=fieldRows("researchProjects"),fresh=old.find(x=>x.id===current);if(!fresh)throw Error("Project no longer exists.");const sources=fresh.sources||[];
+     if(sources.some(x=>x.url===row.url))throw Error("Source already exists.");if(sources.length>=25)throw Error("Project has 25 sources.");
+     const next={...fresh,sources:[...sources,{url:row.url,date:row.date,claim:row.claim,verified:false}]};fieldWrite("researchProjects",old.map(x=>x.id===current?next:x));p=next;status.textContent="Unverified lead saved. Reopen the research project to review or edit it.";
+    }));researchResults.append(block);}
+   }).catch(e=>{if(p?.id===current)researchResults.replaceChildren(el("p","Live background lookup unavailable. Use targeted research links instead."));});
+  }),researchResults);
+  const doc=section("2. Document review — local text only","Paste sanitized text or load a .txt file (120,000 characters maximum). PDFs and Word documents require manual text extraction. Nothing here uploads or saves the raw document. This is a keyword review, not legal analysis, and missing matches do not prove a clause is absent.");
+  const [dw,docText]=input("Sanitized document text","textarea",120000);docText.rows=8;const file=el("input");file.type="file";file.accept=".txt,text/plain";file.setAttribute("aria-label","Load local text document");
+  file.onchange=()=>{const f=file.files?.[0];if(!f)return;if(f.size>480000||!f.name.toLowerCase().endsWith(".txt")){status.textContent="Choose a .txt file smaller than 480 KB.";return;}f.text().then(t=>{if(t.length>120000)throw Error("Text exceeds 120,000 characters.");docText.value=t;status.textContent="Text loaded locally; not uploaded or saved.";}).catch(e=>status.textContent=e.message);};
+  const docOut=el("div");doc.append(dw,file,button("Review document clauses",()=>{
+   const result=deskReviewDocument(docText.value);docOut.replaceChildren(el("p",result.lines+" source lines · "+result.findings.length+" topic groups with matches"));
+   for(const g of result.findings){const item=el("div",undefined,"panel");item.append(el("h3",g.category),el("p",g.question),el("p",g.count+" matching excerpts; showing up to five."));for(const e of g.excerpts)item.append(el("p","Line "+e.line+": "+e.text));docOut.append(item);}
+   docOut.append(el("p","No keyword match (not proof of absence): "+(result.missing.join(", ")||"none")));
+  }),button("Clear document text and review",()=>{docText.value="";file.value="";docOut.replaceChildren();}),docOut);
+  const prof=section("3. Counterpart profile — observations vs hypotheses","Choose a fictional behavior style. Record what you observed separately from your interpretation; do not infer private motives or treat this as a personality assessment.");
+  const style=select("Command counterpart style",deskStyles),[ow,obs]=input("Observed behavior (self-reported)"),[hw,hyp]=input("Possible concern (hypothesis only)"),[tw,test]=input("Question to test the hypothesis");
+  style.value=data.profile?.style||"analytical";obs.value=data.profile?.observed||"";hyp.value=data.profile?.hypothesis||"";test.value=data.profile?.test||"";
+  prof.append(style,ow,hw,tw,button("Save counterpart profile",()=>{store({...data,profile:deskProfile({style:style.value,observed:obs.value,hypothesis:hyp.value,test:test.value})});status.textContent="Fictional profile saved.";}));
+  const strategy=section("4. Strategy generator and meeting companion","Generate a concise card using the saved project, source log and profile. Missing information stays marked; the optional price ladder is fictional practice, not market guidance. Copy for offline reference.");
+  const [cw,card]=input("Negotiation meeting card","textarea",40000);card.rows=13;card.readOnly=true;
+  strategy.append(button("Generate meeting card",()=>{card.value=deskStrategyText(p,data);}),cw,button("Copy meeting card",()=>{if(!card.value)throw Error("Generate the card first.");navigator.clipboard.writeText(card.value).then(()=>status.textContent="Card copied.").catch(()=>status.textContent="Select and copy the card manually.");}));
+  const mock=section("5. Automatic mock lineup","Generate three buyer rehearsals using the saved financial settings and fictional profiles. Hidden incentives are invented, not inferred from real documents. Nonfinancial custom rehearsals remain in the research project editor.");
+  const mockOut=el("div");
+  mock.append(button("Generate three mock sessions",()=>{
+   deskBuyerInput(p);const first=data.profile?.style||"analytical";const lineup=[...new Set([first,"assertive","guarded","analytical","balanced"])].slice(0,3);
+   store({...data,lineup});showLineup();
+  }),mockOut);
+  const showLineup=()=>{
+   mockOut.replaceChildren();for(const s of data.lineup||[]){const group=el("div",undefined,"panel"),matches=(saved.runs||[]).filter(r=>r.id.startsWith("research-"+p.id+"-")&&r.personality===s);
+    group.append(el("h3",deskStyles.find(x=>x[0]===s)?.[1]||s),el("p",matches.length?matches.length+" completed · latest "+matches[0].score+"/100":"Not yet practiced"),button("Launch "+s+" rehearsal",()=>{
+     const spec=deskMockCase(p,s,"research-"+p.id+"-"+fieldId());if(saved.active&&!confirm("Replace unfinished standard negotiation?"))return;c=spec;personality=s;state=createState(c,s);undo=[];mode="campaign";saveActive();render();
+    }));mockOut.append(group);}
+  };showLineup();
+  const follow=section("6. Multi-meeting campaign and post-meeting review","Record factual notes, proposals, confirmed commitments, open issues and follow-up dates for each round. Mark follow-up complete when actually done. No automatic alerts or meeting recording.");
+  const roundPick=select("Campaign meeting round",[]),rf={};let rid=null;follow.append(roundPick);
+  for(const [k,l] of deskRoundFields){const [w,x]=input(l,k==="date"||k==="due"?"date":k==="title"?"text":"textarea");rf[k]=x;follow.append(w);}
+  const timeline=el("div"),[aw,analysis]=input("Post-meeting analysis","textarea",16000);analysis.rows=9;analysis.readOnly=true;
+  const rounds=()=>Array.isArray(data.rounds)?data.rounds:[];
+  const localDate=()=>{const dt=new Date();return [dt.getFullYear(),String(dt.getMonth()+1).padStart(2,"0"),String(dt.getDate()).padStart(2,"0")].join("-");};
+  const refresh=()=>{roundPick.replaceChildren();const blank=el("option","New meeting round");blank.value="";roundPick.append(blank);const t=deskTimeline(rounds(),localDate());for(const r of t.rounds){const o=el("option",r.date+" — "+r.title+(r.done?" (follow-up complete)":""));o.value=r.id;roundPick.append(o);}roundPick.value=rid||"";timeline.replaceChildren(el("p",t.rounds.length+" meetings · "+t.due.length+" due/overdue follow-ups · "+t.open.length+" rounds with open issues"));for(const r of t.due)timeline.append(el("p","Due "+r.due+": "+r.next));};
+  const readRound=()=>deskRound(Object.fromEntries(Object.entries(rf).map(([k,x])=>[k,x.value])),rid||fieldId());
+  follow.append(button("Load meeting round",()=>{if(!confirm("Replace unsaved round notes?"))return;rid=roundPick.value||null;const r=rounds().find(x=>x.id===rid);for(const [k,x] of Object.entries(rf))x.value=r?.[k]||"";analysis.value="";}),button("Save meeting round",()=>{
+   if(!rid&&rounds().length>=40)throw Error("Maximum 40 meeting rounds per project.");const r=readRound(),old=rounds().find(x=>x.id===rid);r.done=old?.done===true&&old.next===r.next&&old.due===r.due;store({...data,rounds:[r,...rounds().filter(x=>x.id!==r.id)]});rid=r.id;refresh();status.textContent="Meeting round saved.";
+  }),button("Mark follow-up complete",()=>{if(!rid)throw Error("Load or save a meeting round first.");store({...data,rounds:rounds().map(r=>r.id===rid?{...r,done:true}:r)});refresh();}),button("Delete meeting round",()=>{if(!rid||!confirm("Delete this meeting round?"))return;store({...data,rounds:rounds().filter(r=>r.id!==rid)});rid=null;for(const x of Object.values(rf))x.value="";analysis.value="";refresh();}),button("Analyze meeting and plan next round",()=>{analysis.value=deskRoundReview(readRound(),p);}),aw,timeline);refresh();
+ };
+ panel.append(button("Load command center project",load));if(!projects.length)workspace.append(el("p","Save a research project first; this workspace uses that same project record."));mount();
+}
+const renderCommandBase=render;render=function(){renderCommandBase();mountCommandCenter()};
 
 const renderOrganizedBase=render;render=function(){renderOrganizedBase();organizeHome()};
 function mountInstallGuide(){
