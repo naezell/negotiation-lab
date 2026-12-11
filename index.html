@@ -5156,14 +5156,14 @@ function masteryDaily(data,track,day,limit=5){
  const rows=masteryBank.filter(x=>x.pool==="practice"&&(track==="mixed"||x.track===track)).map(x=>{const r=schedule[x.id],e=evidence[masteryKey(x)],reliable=e&&e.sessions>=2&&e.total>=3;
   return {x,r,rank:r&&r.due<=day?0:!r&&reliable&&e.score<85?1:!r?2:3,weak:reliable?e.score:100,seen:r?.attempts||0};});
  const sorted=rows.filter(x=>x.rank<3).sort((a,b)=>a.rank-b.rank||a.weak-b.weak||(a.r?.due||"").localeCompare(b.r?.due||"")||a.seen-b.seen||a.x.id.localeCompare(b.x.id));
- if(track!=="mixed")return sorted.slice(0,limit).map(x=>x.x.id);
+ if(track!=="mixed"){const chosen=[],counts={};while(sorted.length&&chosen.length<limit){const tier=sorted[0].rank,options=sorted.filter(x=>x.rank===tier),min=Math.min(...options.map(x=>counts[x.x.skill]||0));const i=sorted.findIndex(x=>x.rank===tier&&(counts[x.x.skill]||0)===min);const [item]=sorted.splice(i,1);chosen.push(item.x.id);counts[item.x.skill]=(counts[item.x.skill]||0)+1;}return chosen;}
  const selected=[],counts={};while(sorted.length&&selected.length<limit){const bestRank=sorted[0].rank;const tier=sorted.filter(x=>x.rank===bestRank);const min=Math.min(...tier.map(x=>counts[x.x.track]||0));const index=sorted.findIndex(x=>x.rank===bestRank&&(counts[x.x.track]||0)===min);const [item]=sorted.splice(index,1);selected.push(item.x.id);counts[item.x.track]=(counts[item.x.track]||0)+1;}return selected;
 }
 function masteryAssessment(data,track){
  if(track!=="mixed"&&!Object.hasOwn(masteryTracks,track))throw Error("Choose an assessment track.");
  const used=new Set(data.personalMastery?.exposed||[]);
  const candidates=masteryBank.filter(x=>x.pool==="assessment"&&!used.has(x.id)&&(track==="mixed"||x.track===track));
- if(track!=="mixed")return candidates.slice(0,9).map(x=>x.id);const chosen=[];while(candidates.length&&chosen.length<9){for(const k of Object.keys(masteryTracks)){if(chosen.length>=9)break;const i=candidates.findIndex(x=>x.track===k);if(i>=0)chosen.push(candidates.splice(i,1)[0].id);}}return chosen;
+ if(track!=="mixed"){const selected=[],counts={};while(candidates.length&&selected.length<9){const min=Math.min(...candidates.map(x=>counts[x.skill]||0));const i=candidates.findIndex(x=>(counts[x.skill]||0)===min);const [item]=candidates.splice(i,1);selected.push(item.id);counts[item.skill]=(counts[item.skill]||0)+1;}return selected;}const chosen=[];while(candidates.length&&chosen.length<9){for(const k of Object.keys(masteryTracks)){if(chosen.length>=9)break;const i=candidates.findIndex(x=>x.track===k);if(i>=0)chosen.push(candidates.splice(i,1)[0].id);}}return chosen;
 }
 function personalMasteryStart(data,mode,track,day,id){
  if(!["daily","assessment"].includes(mode))throw Error("Unknown session type.");

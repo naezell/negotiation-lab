@@ -37,3 +37,4 @@ jobs:
           grep -F '<summary>Skill mastery assessment</summary>' /tmp/negotiation-dom.html
           grep -F '<h2>Install on your phone</h2>' /tmp/negotiation-dom.html
           curl --fail --silent http://127.0.0.1:8765/manifest.webmanifest > /dev/null
+          node scripts/browser-audit.mjs
