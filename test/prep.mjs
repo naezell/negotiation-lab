@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {createHandler} from '../scripts/worker-release.mjs';
+const app=createHandler({commit:'b'.repeat(40),lessonIds:[]});
+let sent;
+const env={LAB_KEY:'a'.repeat(24),AI:{run:async(_,input)=>{sent=JSON.stringify(input);return {response:'How flexible is timing?'}}}};
+const post=body=>app.fetch(new Request('https://lab.test/api/live',{method:'POST',headers:{origin:'https://lab.test',authorization:'Bearer '+env.LAB_KEY,'content-type':'application/json'},body:JSON.stringify(body)}),env);
+const input={mode:'prepare',brief:'Vendor needs more time',goal:'Friday delivery',trade:'Scope',limit:'private value'};
+assert.equal((await post(input)).status,200);
+assert.match(sent,/Friday delivery/);assert.doesNotMatch(sent,/private value/);
+assert.equal((await post({...input,brief:''})).status,400);
+assert.equal((await post({...input,mode:'role',scenario:'custom',level:'hard',style:'direct',lines:['Hi','When?']})).status,200);
+assert.match(sent,/Vendor needs/);assert.doesNotMatch(sent,/Friday delivery|private value/);
