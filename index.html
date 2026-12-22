@@ -5456,7 +5456,7 @@ function livePractice({el,button,input,select},gate){
  const scenario=select('Live scenario',roles),style=select('Negotiating style',[['direct','Direct'],['careful','Analytical'],['friendly','Friendly']]),level=select('Resistance',[['easy','Open to compromise'],['hard','Hold firm']]);
  const [pw,key]=input('Private practice key','password',160),[label,field]=input('Your reply','textarea',700);
  key.autocomplete='off';
- const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ const SR=globalThis.SpeechRecognition||globalThis.webkitSpeechRecognition;
  let lines=[],mic=null,pending=null;
  const ready=()=>gate.checked&&box.isConnected&&!document.hidden;
  function controls(){
