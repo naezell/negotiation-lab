@@ -5449,6 +5449,71 @@ function parkedRecord(data,spec,run,id,kind){
  if(kind==="professional"){const old=data.advancedSim||{},records=Array.isArray(old.records)?old.records:[];return {key:"advancedSim",value:{...old,records:[{id,caseId:spec.id,title:spec.title,level:run.level,date,status:run.status,price:report.price,score:report.score,rows:report.rows.map(({key,earned,total,score})=>({key,earned,total,score}))},...records.filter(r=>r.id!==id)].slice(0,60)}};}
  const old=data.dialogueAcademy||{},records=Array.isArray(old.records)?old.records:[];return {key:"dialogueAcademy",value:{...old,records:[{id,caseId:spec.id,group:spec.group,reverse:false,date,status:run.status,rows:report.rows.map(({key,earned,total})=>({key,earned,total}))},...records.filter(r=>r.id!==id)].slice(0,120)}};
 }
+function livePractice({el,button,input,select},gate){
+ const box=el('section',undefined,'panel'),log=el('div'),msg=el('p');
+ msg.setAttribute('role','status');
+ const roles=[['vendor','Software renewal','The renewal is $120,000 this year. Can we get that signed today?'],['car','Car purchase','The car is $28,000 plus our $900 package. How does that sound?'],['team','Project deadline','I need the entire project by Friday. What is getting in the way?']];
+ const scenario=select('Live scenario',roles),style=select('Negotiating style',[['direct','Direct'],['careful','Analytical'],['friendly','Friendly']]),level=select('Resistance',[['easy','Open to compromise'],['hard','Hold firm']]);
+ const [pw,key]=input('Private practice key','password',160),[label,field]=input('Your reply','textarea',700);
+ key.autocomplete='off';
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ let lines=[],mic=null,pending=null;
+ const ready=()=>gate.checked&&box.isConnected&&!document.hidden;
+ function controls(){
+  const busy=!!pending||!!mic,done=lines.length>=17;
+  for(const x of [style,scenario,level,start])x.disabled=!!lines.length;
+  talk.disabled=!SR||busy||!lines.length||done;
+  stop.disabled=!mic;field.disabled=send.disabled=busy||!lines.length||done;
+  replay.disabled=busy||!lines.length;
+ }
+ function clear(){
+  pending?.abort();pending=null;
+  const old=mic;mic=null;old?.abort();window.speechSynthesis?.cancel();
+  lines=[];field.value=key.value='';log.replaceChildren();msg.textContent='';controls();
+ }
+ function show(){
+  log.replaceChildren(...lines.map((s,i)=>el('p',(i%2?'You · ':'Partner · ')+s)));
+  controls();msg.textContent=lines.length===17?'Eight rounds complete. Review where you gained a concession.':'Round '+((lines.length+1)/2)+' of 8';
+  parkedVoiceSpeak(lines.at(-1),msg);
+ }
+ const start=button('Start live role-play',()=>{
+  if(!ready())return void(msg.textContent='Confirm you are safely parked first.');
+  audioCleanup();lines=[roles.find(x=>x[0]===scenario.value)[2]];show();
+ });
+ const talk=button('Tap to speak',()=>{
+  if(!ready()||mic)return;
+  window.speechSynthesis?.cancel();
+  try{
+   const rec=mic=new SR();rec.lang='en-US';rec.continuous=false;rec.interimResults=false;
+   rec.onresult=e=>{if(rec===mic&&ready()){field.value=(field.value+' '+e.results[0][0].transcript).trim().slice(0,700);msg.textContent='Review the text before sending.';}};
+   rec.onerror=()=>{if(rec===mic)msg.textContent='Use keyboard dictation or type your reply.';};
+   rec.onend=()=>{if(rec===mic){mic=null;controls();}};
+   rec.start();controls();msg.textContent='Listening…';
+  }catch{mic=null;controls();msg.textContent='Use keyboard dictation or type.';}
+ });
+ const stop=button('Finish speaking',()=>mic?.stop());
+ const replay=button('Replay partner',()=>{if(ready())parkedVoiceSpeak(lines.at(-1),msg);});
+ const send=button('Send reply',async()=>{
+  if(!ready()||pending||mic)return;
+  const text=field.value.trim();
+  if(!text||!key.value.trim())return void(msg.textContent='Enter your private key and a reply.');
+  const task=pending=new AbortController(),timer=setTimeout(()=>task.abort(),20000);
+  window.speechSynthesis?.cancel();controls();msg.textContent='Waiting for your partner…';
+  try{
+   const res=await fetch('/api/live',{method:'POST',signal:task.signal,headers:{'content-type':'application/json',authorization:'Bearer '+key.value.trim()},
+    body:JSON.stringify({scenario:scenario.value,style:style.value,level:level.value,lines:[...lines,text]})});
+   const {message}=await res.json();
+   if(!ready()||task!==pending)return;
+   if(!res.ok){msg.textContent=message;return;}
+   lines.push(text,message);field.value='';show();
+  }catch{if(task===pending)msg.textContent='Connection unavailable. Your draft is ready to retry.';}
+  finally{clearTimeout(timer);if(task===pending){pending=null;controls();}}
+ });
+ box.append(el('h3','Live AI partner'),el('p','Fictional practice only. Your browser may process speech remotely. Sending shares this round’s transcript with Cloudflare AI. Omit private details. End to clear the conversation.'),
+ scenario,style,level,pw,start,log,label,talk,stop,send,replay,button('End and clear',clear),msg);
+ if(!SR)box.append(el('p','Use keyboard dictation or type to practice.'));
+ controls();return {box,clear};
+}
 function mountParkedVoice(){
  if(state)return;const {el,panel,status,out,button,input,select,mount}=fieldPanel("Parked-only voice coach — interactive practice","Never use while driving, including hands-free. Park safely before starting. Microphone activation is manual; review the transcript and choose the action before submitting. No continuous listening, no automatic submission. The browser cannot verify whether the vehicle is parked.");
  const gate=el("input");gate.type="checkbox";gate.setAttribute("aria-label","I am safely parked");const gateLabel=el("label","I am safely parked, not driving");gateLabel.append(gate);
@@ -5465,8 +5530,10 @@ function mountParkedVoice(){
  out.append(el("p","Approved maximum: "+money(spec.limit)+" · Target: "+money(spec.target)+" · Trade: "+spec.trade),guardedButton("Send parked response",()=>commit(simStep(spec,run,{type:"message",text:response.value}))),ow,tl,guardedButton("Make parked offer",()=>commit(simStep(spec,run,{type:"offer",amount:offer.value,trade:trade.checked}))),guardedButton("Verify parked package",()=>commit(simStep(spec,run,{type:"verify"}))),guardedButton("Accept parked package",()=>commit(simStep(spec,run,{type:"accept"}))),guardedButton("End parked negotiation",()=>commit(simStep(spec,run,{type:"walk"}))));}
  else{const opts=dialogueChoices(spec,run),choice=select("Parked conversation approach",opts.map((x,i)=>[i,x.label]));out.append(choice,guardedButton("Send parked response",()=>commit(dialogueStep(spec,run,{type:"respond",text:response.value,choice:Number(choice.value)}))),guardedButton("Pause parked conversation",()=>commit(dialogueStep(spec,run,{type:"pause"}))));}
  };
- gate.onchange=()=>{if(!gate.checked){stopRecognition();window.speechSynthesis?.cancel();run=null;out.replaceChildren();status.textContent="Interactive practice stopped. Park before restarting.";}};if(typeof document.addEventListener==="function")document.addEventListener("visibilitychange",()=>{if(panel.isConnected&&document.hidden&&gate.checked){gate.checked=false;gate.onchange();}});
- panel.append(gateLabel,track,pick,level,guardedButton("Start parked voice practice",()=>{if(run?.status==="active"&&!confirm("Replace unfinished parked practice?"))return;audioCleanup();kind=track.value==="professional"?"professional":"dialogue";spec=(kind==="professional"?simCases:dialogueCases).find(x=>x.id===pick.value);if(!spec)throw Error("Choose a scenario.");id="parked-"+fieldId();run=kind==="professional"?simStart(spec,level.value):dialogueStart(spec);paint();say();}),button("Stop parked voice practice",()=>{stopRecognition();window.speechSynthesis?.cancel();gate.checked=false;run=null;out.replaceChildren();status.textContent="Stopped. Unfinished parked practice is not saved.";}),status,out);mount();
+ const live=livePractice({el,button,input,select},gate);
+ panel.ontoggle=()=>{if(!panel.open)live.clear();};
+ gate.onchange=()=>{if(!gate.checked){live.clear();stopRecognition();window.speechSynthesis?.cancel();run=null;out.replaceChildren();status.textContent="Interactive practice stopped. Park before restarting.";}};if(typeof document.addEventListener==="function")document.addEventListener("visibilitychange",()=>{if(panel.isConnected&&document.hidden&&gate.checked){gate.checked=false;gate.onchange();}});
+ panel.append(gateLabel,live.box,track,pick,level,guardedButton("Start parked voice practice",()=>{if(run?.status==="active"&&!confirm("Replace unfinished parked practice?"))return;audioCleanup();kind=track.value==="professional"?"professional":"dialogue";spec=(kind==="professional"?simCases:dialogueCases).find(x=>x.id===pick.value);if(!spec)throw Error("Choose a scenario.");id="parked-"+fieldId();run=kind==="professional"?simStart(spec,level.value):dialogueStart(spec);paint();say();}),button("Stop parked voice practice",()=>{live.clear();stopRecognition();window.speechSynthesis?.cancel();gate.checked=false;run=null;out.replaceChildren();status.textContent="Stopped. Unfinished parked practice is not saved.";}),status,out);mount();
 }
 const renderAudioBase=render;render=function(){audioCleanup();renderAudioBase();mountParkedVoice();mountAudioAcademy()};
 
