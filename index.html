@@ -5449,19 +5449,98 @@ function parkedRecord(data,spec,run,id,kind){
  if(kind==="professional"){const old=data.advancedSim||{},records=Array.isArray(old.records)?old.records:[];return {key:"advancedSim",value:{...old,records:[{id,caseId:spec.id,title:spec.title,level:run.level,date,status:run.status,price:report.price,score:report.score,rows:report.rows.map(({key,earned,total,score})=>({key,earned,total,score}))},...records.filter(r=>r.id!==id)].slice(0,60)}};}
  const old=data.dialogueAcademy||{},records=Array.isArray(old.records)?old.records:[];return {key:"dialogueAcademy",value:{...old,records:[{id,caseId:spec.id,group:spec.group,reverse:false,date,status:run.status,rows:report.rows.map(({key,earned,total})=>({key,earned,total}))},...records.filter(r=>r.id!==id)].slice(0,120)}};
 }
+function speechReview(turns){
+ const count=s=>(s.match(/[\p{L}\p{N}]+(?:['’.-][\p{L}\p{N}]+)*/gu)||[]).length;
+ let words=0,spoken=0,seconds=0,fillers=0,asks=0,reflections=0,trades=0;
+ const notes=turns.map((t,i)=>{
+  const n=count(t.text);words+=n;
+  const ask=/\b(how|what|which|when|where|why)\b/i.test(t.text)&&(/\?/.test(t.text)||/^(how|what|which|when|where|why)\b/i.test(t.text));
+  const echo=/\b(it sounds like|it seems like|you mentioned|you said|if I understand|what I hear)\b/i.test(t.text);
+  const trade=/\b(if|provided that|in exchange for|as long as)\b/i.test(t.text);
+  asks+=Number(ask);reflections+=Number(echo);trades+=Number(trade);
+  const observations=[ask&&'open question',echo&&'reflection',trade&&'conditional language',n>45&&'long turn'].filter(Boolean);
+  const voice=t.voice;
+  if(voice){
+   fillers+=(voice.transcript.match(/\b(um+|uh+|erm+|you know)\b/gi)||[]).length;
+   if(voice.seconds>=1&&voice.seconds<=180){spoken+=count(voice.transcript);seconds+=voice.seconds;}
+  }
+  return 'Turn '+(i+1)+' · '+n+' words'+(observations.length?' · '+observations.join(', '):'');
+ });
+ const practice=!asks?'Ask one open question. Try “What is driving that deadline?”':
+  !reflections?'Reflect their concern before your next proposal. Try “It sounds like timing matters most.”':
+  !trades?'Link any concession to a trade. Try “If we change scope, could you move the date?”':
+  words>turns.length*45?'Shorten your longest reply to a single question.':'Summarize the terms and confirm who owns the next step.';
+ return {notes,words,asks,reflections,trades,practice,fillers,seconds,wpm:seconds>=5&&spoken>=8?Math.round(spoken*60/seconds):null};
+}
 function livePractice({el,button,input,select},gate){
  const box=el('section',undefined,'panel'),log=el('div'),msg=el('p');
  msg.setAttribute('role','status');
+ const planning=el('details'),sheet=el('pre'),draft=el('div');
+ sheet.style.whiteSpace='pre-wrap';sheet.style.overflowWrap='anywhere';
+ const [bw,brief]=input('Anonymized situation and counterpart position','textarea',600);
+ const [gw,goal]=input('Outcome you want the AI to consider','textarea',180);
+ const [lw,limit]=input('Private walk-away condition · stays here','textarea',220);
+ const [aw,alternative]=input('Private fallback · stays here','textarea',220);
+ const [tw,trade]=input('Potential trade for the AI to consider','textarea',180);
+ const consent=el('input');consent.type='checkbox';
+ const agree=el('label','I reviewed the situation, goal and trade for sensitive information. Send these three fields to Workers AI.');agree.append(consent);
+ let plan='',custom='';
+ function meeting(){
+  sheet.textContent=['MEETING NOTES',brief.value,'Goal · '+goal.value,'Walk away if · '+limit.value,'Fallback · '+alternative.value,'Conditional trade · '+trade.value,
+   plan||'Ask what is driving the request. Verify the assumptions and trade only for something in return.',
+   'Close by confirming terms, owners and deadlines in writing.'].join('\n\n');
+ }
+ const generate=button('Prepare with AI',async()=>{
+  if(!ready()||!consent.checked||!key.value.trim()||!brief.value.trim()||!goal.value.trim()||pending||lines.length){
+   msg.textContent='Confirm parked status, enter your key, situation and goal, and review the sharing checkbox before starting a round.';return;
+  }
+  const job=pending=new AbortController(),timeout=setTimeout(()=>job.abort(),25000);
+  controls();draft.textContent='Building a rehearsal…';
+  try{
+   const response=await fetch('/api/live',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+key.value.trim()},
+    body:JSON.stringify({mode:'prepare',brief:brief.value,goal:goal.value,trade:trade.value}),signal:job.signal});
+   const result=await response.json();
+   if(job!==pending||!ready())return;
+   if(!response.ok){draft.textContent=result.message;return;}
+   plan=result.message;meeting();draft.textContent='Review these suggestions. Verify any assumptions before using them.';
+  }catch{if(job===pending){draft.textContent='AI unavailable. Your local meeting sheet is still available.';meeting();}}
+  finally{clearTimeout(timeout);if(job===pending){pending=null;controls();}}
+ });
+ const rehearse=button('Rehearse this situation',()=>{
+  if(!ready()||!consent.checked||!brief.value.trim()||pending||lines.length){msg.textContent='Review sharing and enter a situation before starting a new round.';return;}
+  custom=brief.value;audioCleanup();lines=['Let’s talk about the proposal. What are you asking for?'];show();
+ });
+ for(const x of [brief,goal,trade])x.oninput=()=>{consent.checked=false;plan='';draft.textContent='';meeting();};
+ for(const x of [limit,alternative])x.oninput=meeting;
+ planning.append(el('summary','Prepare a real negotiation'),el('p','Use roles and rounded amounts. Omit names, proprietary terms and personal details. Only the situation and subsequent dialogue are used for role-play.'),bw,gw,tw,lw,aw,
+  button('Build local meeting sheet',meeting),agree,generate,rehearse,draft,sheet,
+  button('Copy private notes',async()=>{meeting();try{await navigator.clipboard.writeText(sheet.textContent);msg.textContent='Copied including your private limits.';}catch{msg.textContent='Select the meeting notes to copy them.';}}));
  const roles=[['vendor','Software renewal','The renewal is $120,000 this year. Can we get that signed today?'],['car','Car purchase','The car is $28,000 plus our $900 package. How does that sound?'],['team','Project deadline','I need the entire project by Friday. What is getting in the way?']];
  const scenario=select('Live scenario',roles),style=select('Negotiating style',[['direct','Direct'],['careful','Analytical'],['friendly','Friendly']]),level=select('Resistance',[['easy','Open to compromise'],['hard','Hold firm']]);
  const [pw,key]=input('Private practice key','password',160),[label,field]=input('Your reply','textarea',700);
  key.autocomplete='off';
  const SR=globalThis.SpeechRecognition||globalThis.webkitSpeechRecognition;
+ const feedback=el('section',undefined,'panel');
+ let samples=[],voice=null;
+ function score(){
+  feedback.replaceChildren();feedback.hidden=!samples.length;
+  if(!samples.length)return;
+  const a=speechReview(samples),spoken=samples.filter(x=>x.voice).length;
+  feedback.append(el('h3','Your practice debrief'),el('p',samples.length+' replies · '+a.words+' words · '+a.asks+' open-question cues · '+a.reflections+' reflections · '+a.trades+' conditional phrases'),
+   el('p',spoken?(a.wpm===null?'Pace unavailable. Use at least eight words over five timed seconds.':'Estimated pace · '+a.wpm+' words/minute over '+a.seconds.toFixed(1)+' seconds')+' · '+a.fillers+' possible fillers in '+spoken+' dictated replies.':'Text only. Dictate a full reply to include speech measures.'),
+   el('small','Pattern counts are approximate. Recognition may omit fillers. Estimates use reported speech start and end times. No emotion or personality rating.'),
+   el('h3','Practice next'),el('p',a.practice));
+  const detail=el('details');detail.append(el('summary','Review each reply'));
+  for(const line of a.notes)detail.append(el('p',line));
+  feedback.append(detail);
+ }
+ field.oninput=()=>{voice=null;};
+ score();
  let lines=[],mic=null,pending=null;
  const ready=()=>gate.checked&&box.isConnected&&!document.hidden;
  function controls(){
   const busy=!!pending||!!mic,done=lines.length>=17;
-  for(const x of [style,scenario,level,start])x.disabled=!!lines.length;
+  for(const x of [style,scenario,level,start,generate,rehearse,brief,goal,trade,consent])x.disabled=!!lines.length||busy;
   talk.disabled=!SR||busy||!lines.length||done;
   stop.disabled=!mic;field.disabled=send.disabled=busy||!lines.length||done;
   replay.disabled=busy||!lines.length;
@@ -5469,6 +5548,8 @@ function livePractice({el,button,input,select},gate){
  function clear(){
   pending?.abort();pending=null;
   const old=mic;mic=null;old?.abort();window.speechSynthesis?.cancel();
+  samples=[];voice=null;score();
+  plan=custom=sheet.textContent=draft.textContent=brief.value=goal.value=trade.value=limit.value=alternative.value='';consent.checked=false;
   lines=[];field.value=key.value='';log.replaceChildren();msg.textContent='';controls();
  }
  function show(){
@@ -5485,7 +5566,11 @@ function livePractice({el,button,input,select},gate){
   window.speechSynthesis?.cancel();
   try{
    const rec=mic=new SR();rec.lang='en-US';rec.continuous=false;rec.interimResults=false;
-   rec.onresult=e=>{if(rec===mic&&ready()){field.value=(field.value+' '+e.results[0][0].transcript).trim().slice(0,700);msg.textContent='Review the text before sending.';}};
+   let began,ended;
+   const empty=!field.value.trim();voice=null;
+   rec.onspeechstart=()=>{began=performance.now()};
+   rec.onspeechend=()=>{ended=performance.now()};
+   rec.onresult=e=>{if(rec===mic&&ready()){if(empty)voice={transcript:e.results[0][0].transcript,get seconds(){return (ended-began)/1000}};field.value=(field.value+' '+e.results[0][0].transcript).trim().slice(0,700);msg.textContent='Review the text before sending.';}};
    rec.onerror=()=>{if(rec===mic)msg.textContent='Use keyboard dictation or type your reply.';};
    rec.onend=()=>{if(rec===mic){mic=null;controls();}};
    rec.start();controls();msg.textContent='Listening…';
@@ -5501,16 +5586,17 @@ function livePractice({el,button,input,select},gate){
   window.speechSynthesis?.cancel();controls();msg.textContent='Waiting for your partner…';
   try{
    const res=await fetch('/api/live',{method:'POST',signal:task.signal,headers:{'content-type':'application/json',authorization:'Bearer '+key.value.trim()},
-    body:JSON.stringify({scenario:scenario.value,style:style.value,level:level.value,lines:[...lines,text]})});
+    body:JSON.stringify({scenario:custom?'custom':scenario.value,brief:custom,style:style.value,level:level.value,lines:[...lines,text]})});
    const {message}=await res.json();
    if(!ready()||task!==pending)return;
    if(!res.ok){msg.textContent=message;return;}
+   samples.push({text,voice});voice=null;score();
    lines.push(text,message);field.value='';show();
   }catch{if(task===pending)msg.textContent='Connection unavailable. Your draft is ready to retry.';}
   finally{clearTimeout(timer);if(task===pending){pending=null;controls();}}
  });
- box.append(el('h3','Live AI partner'),el('p','Fictional practice only. Your browser may process speech remotely. Sending shares this round’s transcript with Cloudflare AI. Omit private details. End to clear the conversation.'),
- scenario,style,level,pw,start,log,label,talk,stop,send,replay,button('End and clear',clear),msg);
+ box.append(el('h3','Live AI partner'),el('p','Use anonymized scenarios only. Your browser may process speech remotely. Sending shares this round’s transcript with Cloudflare AI. Omit private details. End to clear the conversation.'),
+ pw,planning,scenario,style,level,start,log,label,talk,stop,send,replay,button('End and clear',clear),msg,feedback);
  if(!SR)box.append(el('p','Use keyboard dictation or type to practice.'));
  controls();return {box,clear};
 }
